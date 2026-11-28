@@ -2,6 +2,7 @@ function render() {
   ensureMarket();
   $('mainMenuScreen').classList.add('hidden'); $('modeScreen').classList.add('hidden'); $('gameScreen').classList.remove('hidden');
   setMoneyVisible(true);
+  renderMiniUpscalerControls();
   $('money').textContent = formatMoney(state.money); $('money').classList.toggle('debt-balance', Number(state.money) < 0); $('modeLabel').textContent = MODE_CONFIG[state.mode].label; renderPcCoupons();
   state.power = currentPower(); $('power').textContent = state.power; renderRewardInfo(); renderGamePicker(); renderEarnTabs(); renderMarketEventBanner();
   syncAfkComponents();
@@ -103,11 +104,13 @@ function orderedNormalItems(category) {
 function openReplacement(category) {
   shopView = 'replacement'; replacementCategory = category;
   const modal = $('shopModal'); modal.classList.remove('hidden'); modal.setAttribute('aria-hidden', 'false'); renderShopWindow();
+  if (typeof setLightCatalogOverlayState === 'function' && isLightMode()) setLightCatalogOverlayState(true);
   if (isLightMode()) { if (typeof knowledgeLightTrainingActive==='function' && knowledgeLightTrainingActive()) showKnowledgeLightLesson('replacement', null, category); else lightCoachEvent('info','Замена деталей',`Здесь ты выбираешь деталь той же категории вместо установленной. В Лайте удобно пробовать разные варианты: после установки я проверю, совместима ли новая деталь с остальными компонентами.`,7000,true); }
 }
 function openCatalog() {
   shopView = 'catalog'; replacementCategory = null;
   if (!isLightMode()) ensureMarket(); const modal = $('shopModal'); modal.classList.remove('hidden'); modal.setAttribute('aria-hidden', 'false'); renderShopWindow();
+  if (typeof setLightCatalogOverlayState === 'function' && isLightMode()) setLightCatalogOverlayState(true);
   if (isLightMode()) { if (typeof knowledgeLightTrainingActive==='function' && knowledgeLightTrainingActive()) showKnowledgeLightLesson('catalog'); else lightCoachEvent('info','Каталог комплектующих',`В Лайт-режиме здесь фиксированные базовые цены и все обычные детали доступны постоянно. Никаких рыночных наценок, SOLD OUT или рероллов нет. Выбери деталь, которую хочешь изучить или купить.`,7000,true); }
 }
 function openBlackMarket() {
@@ -372,6 +375,7 @@ function renderShopItems(items, preserveOrder = false) {
 
 function closeShop() {
   const modal = $('shopModal'); modal.classList.add('hidden'); modal.setAttribute('aria-hidden', 'true');
+  if (typeof setLightCatalogOverlayState === 'function') setLightCatalogOverlayState(false);
   document.querySelector('.shop-window')?.classList.remove('black-market-window');
   shopView = 'catalog'; replacementCategory = null;
 }

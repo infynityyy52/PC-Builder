@@ -25,7 +25,7 @@ const GAME_LIBRARY = [
 ];
 function gameById(id) { return GAME_LIBRARY.find((game) => game.id === id) || null; }
 
-// Реальный FPS-кап для мини-игр: requestAnimationFrame браузера сам по себе не ограничивается
+// FPS-кап для мини-игр: requestAnimationFrame браузера сам по себе не ограничивается
 // рассчитанным FPS, поэтому здесь мы пропускаем кадры и обновляем игру с нужной частотой.
 let gameRafToken = 0;
 function gameRAF(loop, targetFps) {
@@ -50,6 +50,232 @@ function gameRAF(loop, targetFps) {
 }
 function stopGameRAF() { gameRafToken++; }
 function installedPerf(category) { const item = itemById(state?.installed?.[category]); return item && !isItemBroken(item) ? (item.performance || 0) : 0; }
+
+// The mini-games simulate input latency from the currently calculated FPS.
+// 10 FPS = 2,000 ms; 100 FPS and above = 20 ms. A logarithmic curve keeps
+// the transition perceptible without introducing an abrupt latency jump.
+function miniGameInputDelayMs(fps = gameFPS(activeGame)) {
+  const value = Math.max(8, Math.min(240, Number(fps) || 10));
+  return Math.max(20, Math.min(2500, Math.round(2000 * Math.pow(0.01, (value - 10) / 90))));
+}
+function miniGameInputDelayLabel(fps = gameFPS(activeGame)) {
+  const delay = miniGameInputDelayMs(fps);
+  return delay >= 1000 ? `${(delay / 1000).toFixed(2)} с` : `${delay} мс`;
+}
+
+const MINI_GAME_REWARD_MULTIPLIERS = Object.freeze({
+  math: 2,
+  cats: 1.5,
+  typing: 3,
+  order: 1.5,
+  simon: 3,
+  dodge: 2,
+  snake: 3,
+  maze: 1.5,
+  pong: 5,
+  breakout: 3,
+  flappy: 2.5,
+  racer: 2.5,
+  asteroids: 2.5,
+  shooter: 1.5,
+  tetris: 4,
+  rhythm: 2,
+  platformer: 5,
+  spaceshooter: 3
+});
+
+let miniGameInputLatencyInstalled = false;
+let miniGameInputLatencyTimers = new Set();
+const miniGameReplayedEvents = new WeakSet();
+function miniGameIsTextEntryTarget(target) {
+  return !!target?.closest?.('input:not([type="button"]):not([type="submit"]):not([type="reset"]), textarea, select, [contenteditable="true"]');
+}
+function miniGameCloneKeyboardEvent(event) {
+  return new KeyboardEvent(event.type, {
+    key: event.key, code: event.code, location: event.location, repeat: event.repeat,
+    isComposing: event.isComposing, ctrlKey: event.ctrlKey, shiftKey: event.shiftKey,
+    altKey: event.altKey, metaKey: event.metaKey, bubbles: true, cancelable: true
+  });
+}
+function clearMiniGameInputLatencyQueue() {
+  miniGameInputLatencyTimers.forEach(timer => clearTimeout(timer));
+  miniGameInputLatencyTimers.clear();
+}
+function installMiniGameInputLatency() {
+  if (miniGameInputLatencyInstalled) return;
+  miniGameInputLatencyInstalled = true;
+
+  window.addEventListener('click', event => {
+    if (miniGameReplayedEvents.has(event) || !activeGame) return;
+    const area = $('gameArea');
+    const target = event.target instanceof Element ? event.target : null;
+    if (!area || !target || !area.contains(target) || target.closest('.game-header')) return;
+    if (event.defaultPrevented || event.button !== 0 || target.closest('button:disabled')) return;
+
+    const delay = miniGameInputDelayMs(gameFPS(activeGame));
+    const gameId = activeGame;
+    const replayTarget = target;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    const timer = setTimeout(() => {
+      miniGameInputLatencyTimers.delete(timer);
+      if (activeGame !== gameId || !replayTarget.isConnected || replayTarget.closest('#gameArea') !== area || replayTarget.closest('button:disabled')) return;
+      const replay = new MouseEvent('click', {
+        bubbles: true, cancelable: true, view: window, detail: event.detail || 1,
+        screenX: event.screenX, screenY: event.screenY, clientX: event.clientX,
+        clientY: event.clientY, ctrlKey: event.ctrlKey, shiftKey: event.shiftKey,
+        altKey: event.altKey, metaKey: event.metaKey, button: event.button, buttons: event.buttons
+      });
+      miniGameReplayedEvents.add(replay);
+      replayTarget.dispatchEvent(replay);
+    }, delay);
+    miniGameInputLatencyTimers.add(timer);
+  }, true);
+
+  const delayKeyboardInput = event => {
+    if (miniGameReplayedEvents.has(event) || !activeGame) return;
+    const area = $('gameArea');
+    if (!area) return;
+    const rawTarget = event.target;
+    const target = rawTarget instanceof Element ? rawTarget : null;
+    const focused = document.activeElement;
+    const textEntry = miniGameIsTextEntryTarget(target || focused);
+
+    // Keep normal text entry responsive; only delay its Enter/submit action.
+    if (textEntry && event.key !== 'Enter') return;
+    if (target && !area.contains(target) && rawTarget !== window && focused !== document.body) return;
+    if (target?.closest?.('.game-header')) return;
+
+    // Let Enter/Space on a focused button produce a click; that click is
+    // delayed by the click handler above and should not acquire a second delay.
+    if ((event.key === 'Enter' || event.key === ' ') && target?.closest?.('button, a, [role="button"]')) return;
+
+    const scrollKeys = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' '];
+    if (event.type === 'keydown' && !textEntry && scrollKeys.includes(event.key)) event.preventDefault();
+
+    const delay = miniGameInputDelayMs(gameFPS(activeGame));
+    const gameId = activeGame;
+    const replayTarget = rawTarget === window ? window : (target || focused || document.body);
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    const timer = setTimeout(() => {
+      miniGameInputLatencyTimers.delete(timer);
+      if (activeGame !== gameId) return;
+      const replay = miniGameCloneKeyboardEvent(event);
+      miniGameReplayedEvents.add(replay);
+      replayTarget.dispatchEvent(replay);
+    }, delay);
+    miniGameInputLatencyTimers.add(timer);
+  };
+  window.addEventListener('keydown', delayKeyboardInput, true);
+  window.addEventListener('keyup', delayKeyboardInput, true);
+}
+const MINI_UPSCALER_STORAGE_KEY = 'pcBuilder_mini_upscaler_v1';
+const MINI_UPSCALER_LABELS = { off:'Выкл.', quality:'Качество', balanced:'Баланс', performance:'Производительность', ultra:'Ультра производительность' };
+const MINI_UPSCALER_GAINS = {
+  fsr:  {quality:1.07, balanced:1.13, performance:1.22, ultra:1.31},
+  dlss: {quality:1.09, balanced:1.16, performance:1.26, ultra:1.37},
+  xess: {quality:1.08, balanced:1.15, performance:1.24, ultra:1.34}
+};
+const MINI_UPSCALER_BLUR = {quality:'0.45px',balanced:'0.9px',performance:'1.5px',ultra:'2.2px'};
+let miniGameUpscaler = {technology:'off',mode:'off'};
+try {
+  const savedUpscaler=JSON.parse(localStorage.getItem(MINI_UPSCALER_STORAGE_KEY)||'null');
+  if(savedUpscaler && ['fsr','dlss','xess','off'].includes(savedUpscaler.technology) && ['off','quality','balanced','performance','ultra'].includes(savedUpscaler.mode)) miniGameUpscaler=savedUpscaler;
+} catch {}
+function miniGameCpuHasIntegratedGraphics(){
+  const cpu=installedItem('CPU');
+  if(!cpu) return false;
+  if(typeof practiceIntegratedGraphicsScore==='function') return practiceIntegratedGraphicsScore(cpu)!==null;
+  const id=String(cpu.id||'').toLowerCase();
+  return /cpu-(i3-10100|i7-10700k|i7-12700k|i7-13700k|i7-14700k|i9-11900k|i9-12900k|i9-13900k|i9-14900k|r5-7600|r5-9600x|r7-7800x3d|r7-9700x|r9-7900x|r9-7950x|r9-9950x|r9-9950x3d)/.test(id);
+}
+function miniGameWorkingDiscreteGpu(){
+  const gpu=installedItem('GPU');
+  if(!gpu) return null;
+  const isDiscrete=typeof isDiscreteGpu==='function'
+    ? isDiscreteGpu(gpu)
+    : gpu.category==='GPU' && !/integrated|встроенн/i.test(gpu.name||'');
+  if(!isDiscrete || (typeof isItemBroken==='function' && isItemBroken(gpu))) return null;
+  return gpu;
+}
+function miniGameHasGraphicsDevice(){
+  if(!state) return false;
+  const cpu=installedItem('CPU');
+  if(!cpu || (typeof isItemBroken==='function' && isItemBroken(cpu))) return false;
+  // FSR works with a discrete GPU even when the CPU has no iGPU. If there is
+  // no discrete card, a functioning processor with integrated graphics is enough.
+  return !!miniGameWorkingDiscreteGpu() || miniGameCpuHasIntegratedGraphics();
+}
+function miniGameUpscalerAvailable(technology){
+  if(!miniGameHasGraphicsDevice()) return false;
+  const gpu=miniGameWorkingDiscreteGpu();
+  if(technology==='fsr') return true;
+  if(technology==='dlss') return !!gpu && /^gpu-rtx-/i.test(gpu.id||'');
+  if(technology==='xess') return !!gpu && /^gpu-arc-/i.test(gpu.id||'');
+  return technology==='off';
+}
+function miniGameUpscalerMultiplier(){
+  const tech=miniGameUpscaler.technology, mode=miniGameUpscaler.mode;
+  if(!tech||tech==='off'||!mode||mode==='off'||!miniGameUpscalerAvailable(tech)) return 1;
+  return MINI_UPSCALER_GAINS[tech]?.[mode]||1;
+}
+function miniGameUpscalerName(tech){ return tech==='fsr'?'FSR':tech==='dlss'?'DLSS':tech==='xess'?'XeSS':'Апскейлинг'; }
+function closeMiniUpscalerMenus(){
+  document.querySelectorAll('.mini-upscaler-menu').forEach(menu=>menu.classList.add('hidden'));
+  document.querySelectorAll('[data-mini-upscaler-toggle]').forEach(button=>button.setAttribute('aria-expanded','false'));
+}
+function renderMiniUpscalerControls(){
+  const wrap=$('miniUpscalerControls'); if(!wrap) return;
+  const activeScreen=!!state && ['easy','hard','hardcore'].includes(state.mode) && !$('gameScreen')?.classList.contains('hidden');
+  wrap.classList.toggle('hidden',!activeScreen);
+  if(!activeScreen) { closeMiniUpscalerMenus(); return; }
+  const config=[['fsr','miniFsrControl','miniFsrToggle','miniFsrMenu'],['dlss','miniDlssControl','miniDlssToggle','miniDlssMenu'],['xess','miniXessControl','miniXessToggle','miniXessMenu']];
+  config.forEach(([tech,controlId,toggleId,menuId])=>{
+    const control=$(controlId),button=$(toggleId),menu=$(menuId); if(!control||!button||!menu) return;
+    const available=miniGameUpscalerAvailable(tech);
+    control.classList.toggle('hidden',tech!=='fsr'&&!available);
+    const selected=available&&miniGameUpscaler.technology===tech?miniGameUpscaler.mode:'off';
+    button.disabled=(tech==='fsr'&&!available)||!!activeGame;
+    button.classList.toggle('is-active',selected!=='off');
+    button.textContent=tech==='fsr'&&!available?'FSR · Недоступен':`${miniGameUpscalerName(tech)} · ${MINI_UPSCALER_LABELS[selected]||'Выкл.'} ▾`;
+    button.title=tech==='fsr'&&!available?'FSR недоступен: нет ни дискретной видеокарты, ни встроенной графики.':activeGame?'Заверши мини-игру, чтобы изменить режим апскейлинга.':`${miniGameUpscalerName(tech)} меняет FPS и чёткость игрового поля.`;
+    menu.innerHTML=['off','quality','balanced','performance','ultra'].map(mode=>`<button type="button" class="mini-upscaler-option${selected===mode?' selected':''}" role="menuitemradio" aria-checked="${selected===mode?'true':'false'}" data-mini-upscaler-option="${tech}" data-mini-upscaler-mode="${mode}" ${!available?'disabled':''}>${MINI_UPSCALER_LABELS[mode]}</button>`).join('');
+  });
+}
+function setMiniGameUpscaler(technology,mode){
+  if(!['fsr','dlss','xess'].includes(technology)||!['off','quality','balanced','performance','ultra'].includes(mode)) return;
+  if(mode!=='off'&&!miniGameUpscalerAvailable(technology)) return;
+  miniGameUpscaler=mode==='off'?{technology:'off',mode:'off'}:{technology,mode};
+  try{localStorage.setItem(MINI_UPSCALER_STORAGE_KEY,JSON.stringify(miniGameUpscaler));}catch{}
+  closeMiniUpscalerMenus();
+  renderMiniUpscalerControls();
+  if(state && !$('gameScreen')?.classList.contains('hidden')) renderGamePicker();
+}
+function applyMiniGameUpscalerVisual(){
+  const area=$('gameArea'); if(!area) return;
+  const mode=miniGameUpscaler.mode;
+  const enabled=miniGameUpscaler.technology!=='off'&&mode!=='off'&&miniGameUpscalerAvailable(miniGameUpscaler.technology);
+  area.classList.toggle('has-mini-upscale',enabled);
+  if(enabled) area.style.setProperty('--mini-upscale-blur',MINI_UPSCALER_BLUR[mode]||'0px');
+  else area.style.removeProperty('--mini-upscale-blur');
+}
+function ensureMiniGameFpsBadge(){
+  const area=$('gameArea'),header=area?.querySelector('.game-header');
+  if(!header||header.querySelector('.fps-live,.fps-pill')) return;
+  const badge=document.createElement('span');
+  badge.className='fps-live';
+  badge.textContent=`${gameFPS(activeGame)} FPS`;
+  badge.title=`Расчётная частота кадров с апскейлингом. Задержка ввода: ${miniGameInputDelayLabel(gameFPS(activeGame))}`;
+  const back=header.querySelector('button');
+  if(back){
+    const parent=back.parentElement||header;
+    const actions=document.createElement('div');
+    actions.className='game-header-actions';
+    parent.insertBefore(actions,back);
+    actions.append(badge,back);
+  }else header.appendChild(badge);
+}
 function gameFPS(gameOrId) {
   const game = typeof gameOrId === 'string' ? gameById(gameOrId) : gameOrId;
   if (isLightMode()) return 0;
@@ -62,7 +288,8 @@ function gameFPS(gameOrId) {
   const motherboard = installedPerf('Motherboard');
   const raw = 14 + gpu * 2.6 + cpu * 0.9 + ram * 0.5 + storage * 0.15 + cooling * 0.05 + motherboard * 0.05 - game.demand * 1.2;
   const variance = Math.sin(hashSeed(`${game.id}:${todayKey()}:${Math.floor(currentPower() / 5)}`)) * 2.5;
-  return Math.max(8, Math.min(360, Math.round(raw + variance)));
+  const nativeFps=Math.max(8, Math.min(240, Math.round(raw + variance)));
+  return Math.max(8,Math.min(240,Math.round(nativeFps*miniGameUpscalerMultiplier())));
 }
 function fpsLabel(fps, recommended) {
   if (fps >= recommended) return '✅ Комфортно';
@@ -99,9 +326,10 @@ function pcMultiplier() {
   return 1 + Math.floor(gainedPower / 5) * 0.10;
 }
 function lightClickReward() { return Math.max(10, Math.floor(10 * pcMultiplier())); }
-function rewardForPerformance(performance) {
+function rewardForPerformance(performance, gameId = activeGame) {
   const performanceMultiplier = Math.max(0.2, Math.min(1.8, performance));
-  let reward = state.baseReward * pcMultiplier() * performanceMultiplier * 1.10;
+  const gameRewardMultiplier = MINI_GAME_REWARD_MULTIPLIERS[gameId] || 1;
+  let reward = state.baseReward * pcMultiplier() * performanceMultiplier * 1.10 * gameRewardMultiplier;
   if (isRyzenCpu(installedItem('CPU'))) reward *= 2;
   const os = installedItem('OS');
   if (os && /^os-windows-(10|11)-/i.test(os.id)) reward *= 1.5;
@@ -144,9 +372,11 @@ function finishGame(message, performance, completed = false, expectedGameId = nu
 }
 function closeGame() {
   if (typeof gameCleanup === 'function') { gameCleanup(); gameCleanup = null; }
+  clearMiniGameInputLatencyQueue();
   activeGame = null;
-  if ($('gameArea')) $('gameArea').classList.add('hidden');
+  if ($('gameArea')) { $('gameArea').classList.add('hidden'); $('gameArea').classList.remove('has-mini-upscale'); $('gameArea').style.removeProperty('--mini-upscale-blur'); }
   if ($('gamePicker')) $('gamePicker').classList.remove('hidden');
+  renderMiniUpscalerControls();
 }
 function chooseGame(type) {
   const game = gameById(type);
@@ -157,8 +387,10 @@ function chooseGame(type) {
   closeDiagnostic();
   $('gameResult').textContent = '';
   activeGame = type;
+  installMiniGameInputLatency();
   $('gamePicker').classList.add('hidden');
   $('gameArea').classList.remove('hidden');
+  renderMiniUpscalerControls();
   // Шанс пожара проверяется в момент старта мини-игры, поэтому он срабатывает
   // даже если игрок не успеет пройти её до конца. Ровно один бросок на игру.
   if (maybeTriggerBlackMarketFire(0.02, 'мини-игры')) {
@@ -187,6 +419,9 @@ function chooseGame(type) {
   else if (game.mechanic === 'platformer') initPlatformerGame();
   else if (game.mechanic === 'spaceshooter') initSpaceShooterGame();
   else if (game.mechanic === 'benchmark') initBenchmarkGame();
+  ensureMiniGameFpsBadge();
+  applyMiniGameUpscalerVisual();
+  renderMiniUpscalerControls();
 }
 function backToGamePicker() { closeGame(); $('gameResult').textContent = ''; renderRewardInfo(); }
 function renderRewardInfo() {
@@ -387,7 +622,41 @@ function initMazeGame(){
 }
 
 function initShooterGame(){
-  const game=gameById(activeGame),fps=gameFPS(game),canvas=canvasGameShell('🎯 Target Storm','Кликай по движущимся целям. 15 попаданий.', 'shooterBack',fps),ctx=canvas.getContext('2d');let target={x:100,y:100,r:22},hits=0,stopped=false,start=performance.now(),raf=0;function move(){target={x:randInt(35,685),y:randInt(55,385),r:randInt(16,25)};}canvas.addEventListener('click',e=>{if(stopped)return;const r=canvas.getBoundingClientRect(),x=(e.clientX-r.left)*720/r.width,y=(e.clientY-r.top)*420/r.height;if(Math.hypot(x-target.x,y-target.y)<=target.r){hits++;if(hits>=15){stopped=true;const sec=(performance.now()-start)/1000;finishExtra(`15 попаданий за ${sec.toFixed(1)} сек.`,Math.max(.4,1.4-sec/10),true);return;}move();}});function loop(t){if(stopped)return;ctx.fillStyle='#10161c';ctx.fillRect(0,0,720,420);target.x+=Math.sin(t/170)*1.8;target.y+=Math.cos(t/230)*1.3;target.x=Math.max(25,Math.min(695,target.x));target.y=Math.max(50,Math.min(395,target.y));ctx.fillStyle='#e85d68';ctx.beginPath();ctx.arc(target.x,target.y,target.r,0,Math.PI*2);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(target.x,target.y,target.r/3,0,Math.PI*2);ctx.fill();$('canvasStatus').textContent=`🎯 ${hits}/15`;raf=gameRAF(loop,fps);}move();raf=gameRAF(loop,fps);gameCleanup=()=>{stopped=true;cancelAnimationFrame(raf);};
+  const game=gameById(activeGame),fps=gameFPS(game),canvas=canvasGameShell('🎯 Target Storm','Цели постоянно меняют направление. Набери 15 попаданий.', 'shooterBack',fps),ctx=canvas.getContext('2d');
+  let target={x:100,y:100,r:22,vx:145,vy:95,nextTurn:0},hits=0,stopped=false,start=performance.now(),last=performance.now(),raf=0;
+  function move(){
+    const angle=Math.random()*Math.PI*2;
+    const speed=randInt(145,235);
+    target={x:randInt(55,665),y:randInt(65,355),r:randInt(16,25),vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,nextTurn:performance.now()+randInt(550,1200)};
+  }
+  canvas.addEventListener('click',e=>{
+    if(stopped)return;
+    const r=canvas.getBoundingClientRect(),x=(e.clientX-r.left)*720/r.width,y=(e.clientY-r.top)*420/r.height;
+    if(Math.hypot(x-target.x,y-target.y)<=target.r){
+      hits++;
+      if(hits>=15){stopped=true;const sec=(performance.now()-start)/1000;finishExtra(`15 попаданий за ${sec.toFixed(1)} сек.`,Math.max(.4,1.4-sec/10),true);return;}
+      move();
+    }
+  });
+  function loop(t){
+    if(stopped)return;
+    const dt=Math.min(.05,Math.max(0,(t-last)/1000));last=t;
+    if(t>=target.nextTurn){
+      const current=Math.atan2(target.vy,target.vx),angle=current+(Math.random()-.5)*1.8,speed=randInt(145,235);
+      target.vx=Math.cos(angle)*speed;target.vy=Math.sin(angle)*speed;target.nextTurn=t+randInt(550,1200);
+    }
+    target.x+=target.vx*dt;target.y+=target.vy*dt;
+    if(target.x<target.r+8){target.x=target.r+8;target.vx=Math.abs(target.vx);}
+    if(target.x>712-target.r){target.x=712-target.r;target.vx=-Math.abs(target.vx);}
+    if(target.y<target.r+8){target.y=target.r+8;target.vy=Math.abs(target.vy);}
+    if(target.y>412-target.r){target.y=412-target.r;target.vy=-Math.abs(target.vy);}
+    ctx.fillStyle='#10161c';ctx.fillRect(0,0,720,420);
+    ctx.fillStyle='#e85d68';ctx.beginPath();ctx.arc(target.x,target.y,target.r,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(target.x,target.y,target.r/3,0,Math.PI*2);ctx.fill();
+    $('canvasStatus').textContent=`🎯 ${hits}/15`;
+    raf=gameRAF(loop,fps);
+  }
+  move();raf=gameRAF(loop,fps);gameCleanup=()=>{stopped=true;cancelAnimationFrame(raf);};
 }
 
 function initPongGame(){
@@ -526,6 +795,7 @@ function displayPartLabel(category) {
 function setMoneyVisible(visible) {
   const moneyWrap = $('money')?.parentElement;
   if (moneyWrap) moneyWrap.classList.toggle('hidden', !visible);
+  renderMiniUpscalerControls();
 }
 function renderPcCoupons() {
   const wrap = $('pcCoupons');
@@ -538,6 +808,7 @@ function renderPcCoupons() {
 }
 
 function showMainMenu() {
+  if (typeof closePracticeWorkspace === 'function') closePracticeWorkspace();
   cancelOsInstall();
   closeGame();
   stopAfk();
@@ -552,6 +823,7 @@ function showMainMenu() {
 }
 
 function showModeScreen() {
+  if (typeof closePracticeWorkspace === 'function') closePracticeWorkspace();
   closeGame();
   stopAfk();
   stopAiTraining();

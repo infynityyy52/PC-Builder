@@ -4,7 +4,8 @@ function partPlatform(item) {
     if (/starter-easy-cpu/i.test(item.id)) return 'LGA1200';
     if (/starter-hard-cpu/i.test(item.id)) return 'LGA1200';
     if (/starter-hardcore-cpu/i.test(item.id)) return 'LGA1200';
-    if (/j2900|cel-g5905|pentium-g6400|i[3579]-(10100|10400|10700|11900)/i.test(item.id)) return 'LGA1200';
+    if (/j2900/i.test(item.id)) return 'BGA1170';
+    if (/cel-g5905|pentium-g6400|i[3579]-(10100|10400|10700|11900)/i.test(item.id)) return 'LGA1200';
     if (/cel-g6900|pentium-g7400/i.test(item.id)) return 'LGA1700';
     if (/i[3579]-(12|13|14)/i.test(item.id)) return 'LGA1700';
     if (/ultra[579]-/i.test(item.id)) return 'LGA1851';
@@ -14,7 +15,7 @@ function partPlatform(item) {
   }
   if (item.category === 'Motherboard') {
     if (/starter-easy-mb/i.test(item.id)) return 'LGA1200';
-    if (/starter-hard-mb/i.test(item.id)) return 'LGA1200';
+    if (/starter-hard-mb/i.test(item.id)) return 'BGA1170';
     if (/starter-hardcore-mb/i.test(item.id)) return 'LGA1200';
     if (/h410|b560/i.test(item.id)) return 'LGA1200';
     if (/b660|b760|z690|z790/i.test(item.id)) return 'LGA1700';
@@ -28,7 +29,7 @@ function motherboardSpec(item) {
   if (!item || item.category !== 'Motherboard') return null;
   const id = item.id;
   if (/starter-easy-mb/i.test(id)) return { platform: 'LGA1200', ramType: 'DDR3', maxRamGb: 16, ramSlots: 2, maxCpuTdp: 95 };
-  if (/starter-hard-mb/i.test(id)) return { platform: 'LGA1200', ramType: 'DDR3', maxRamGb: 8, ramSlots: 2, maxCpuTdp: 95 };
+  if (/starter-hard-mb/i.test(id)) return { platform: 'BGA1170', ramType: 'DDR3', maxRamGb: 8, ramSlots: 2, maxCpuTdp: 10 };
   if (/starter-hardcore-mb/i.test(id)) return { platform: 'LGA1200', ramType: 'DDR3', maxRamGb: 4, ramSlots: 2, maxCpuTdp: 95 };
   if (/h410/i.test(id)) return { platform: 'LGA1200', ramType: 'DDR4', maxRamGb: 64, ramSlots: 2, maxCpuTdp: 125 };
   if (/b560/i.test(id)) return { platform: 'LGA1200', ramType: 'DDR4', maxRamGb: 128, ramSlots: 4, maxCpuTdp: 125 };
@@ -68,9 +69,14 @@ function gpuRecommendedPsu(item) {
   if (!isDiscreteGpu(item)) return 0;
   const id = item.id;
   const explicit = {
-    'gpu-rtx-5090': 1000, 'gpu-rtx-4090': 850, 'gpu-rtx-4080s': 750, 'gpu-rtx-4070s': 650, 'gpu-rtx-4070': 650,
+    'gpu-rtx-5090': 1000, 'gpu-rtx-5080': 850, 'gpu-rtx-5070ti': 750, 'gpu-rtx-5070': 650, 'gpu-rtx-5060ti': 600, 'gpu-rtx-5060': 550, 'gpu-rtx-5050': 550,
+    'gpu-rtx-4090': 850, 'gpu-rtx-4080s': 750, 'gpu-rtx-4070s': 650, 'gpu-rtx-4070': 650,
     'gpu-rtx-4060': 450, 'gpu-rtx-2070': 550, 'gpu-rtx-3060': 550, 'gpu-rtx-2060': 500,
-    'gpu-rx-7900xtx': 800, 'gpu-rx-7900xt': 750, 'gpu-rx-7800xt': 700, 'gpu-rx-7700xt': 700, 'gpu-rx-7600': 550
+    'gpu-rx-9070xt': 750, 'gpu-rx-9070': 650, 'gpu-rx-9070gre': 650, 'gpu-rx-9060xt': 550, 'gpu-rx-9060': 450, 'gpu-rx-9050': 450,
+    'gpu-rx-7900xtx': 800, 'gpu-rx-7900xt': 750, 'gpu-rx-7900gre': 700, 'gpu-rx-7800xt': 700, 'gpu-rx-7700xt': 700, 'gpu-rx-7600xt': 600, 'gpu-rx-7600': 550,
+    'gpu-rx-6950xt': 850, 'gpu-rx-6900xt': 850, 'gpu-rx-6800xt': 750, 'gpu-rx-6800': 650, 'gpu-rx-6750xt': 700, 'gpu-rx-6700xt': 650,
+    'gpu-rx-6650xt': 500, 'gpu-rx-6600xt': 500, 'gpu-rx-6600': 450, 'gpu-rx-6500xt': 400, 'gpu-rx-6400': 350,
+    'gpu-rx-5700xt': 600, 'gpu-rx-5600xt': 550, 'gpu-rx-590': 500, 'gpu-rx-580': 500, 'gpu-rx-570': 450, 'gpu-rx-560': 450, 'gpu-rx-550': 400
   };
   if (explicit[id]) return explicit[id];
   if (/1660/.test(id)) return 450;

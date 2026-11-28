@@ -1,3 +1,4 @@
+const MARKET_PRICING_VERSION = 3;
 const EVENT_REFRESH_MS = 5 * 60 * 1000;
 const EVENT_DURATION_MS = 4 * 60 * 1000 + 30 * 1000;
 
@@ -73,13 +74,12 @@ function applyMarketEvent(marketItems, slot = eventSlot()) {
     event.targetCategories = selectedCategories;
     event.targets = selectedCategories;
     selectedCategories.forEach((category) => {
-      const markup = 1.20 + random() * 0.80; // +20%..+100%
+      const markup = 1.20 + random() * 0.80; // +20%..+100% единый множитель категории
       SHOP.filter((item) => !item.starter && !item.legacy && item.category === category).forEach((item) => {
         const entry = marketItems[item.id];
         if (!entry) return;
-        const itemMarkup = 1.20 + random() * 0.80; // +20%..+100% per item
-        entry.price = Math.max(1, Math.round(entry.price * itemMarkup / 5) * 5);
-        entry.change = Math.round((itemMarkup - 1) * 100);
+        entry.price = Math.max(1, Math.round(entry.price * markup / 5) * 5);
+        entry.change = Math.round((markup - 1) * 100);
         entry.stockChance = clamp(entry.stockChance * 0.42, 0.03, 0.88);
         entry.available = random() < entry.stockChance;
         entry.event = 'factory_explosion';
@@ -87,10 +87,11 @@ function applyMarketEvent(marketItems, slot = eventSlot()) {
       });
     });
   } else if (event.id === 'black_friday') {
+    const gpuDiscount = 0.10 + random() * 0.40; // общий дисконт для всей линейки GPU
     Object.entries(marketItems).forEach(([itemId, entry]) => {
       const item = itemById(itemId);
       if (!item) return;
-      const discount = 0.10 + random() * 0.40; // -10%..-50% от базы
+      const discount = item.category === 'GPU' ? gpuDiscount : 0.10 + random() * 0.40; // -10%..-50% от базы
       const basePrice = Number(item.basePrice) || Number(entry.price) || 1;
       entry.price = Math.max(1, Math.round(basePrice * (1 - discount) / 5) * 5);
       entry.change = -Math.round(discount * 100);
@@ -104,6 +105,10 @@ function applyMarketEvent(marketItems, slot = eventSlot()) {
 function createMarket(slot = marketSlot()) {
   const random = seededRandom(hashSeed(`${slot}-pc-market`));
   const items = {};
+  // Keep all GPU prices moving with one market index. This preserves the
+  // deliberate price ladder between GPU generations instead of randomizing
+  // each graphics card independently until their prices collide.
+  const gpuMarketMultiplier = 0.45 + random() * (2.85 - 0.45);
   SHOP.filter((item) => !item.starter && !item.legacy).forEach((item) => {
     const performanceScarcity = Math.min(1, (Number(item.performance) || 0) / 180);
     const priceScarcity = Math.min(1, (Number(item.basePrice) || 0) / 16500);
@@ -111,22 +116,23 @@ function createMarket(slot = marketSlot()) {
     const stockChance = Math.max(0.08, Math.min(0.96, item.availability * (1 - scarcity * 0.48)));
     const inStock = random() < stockChance;
     const [minMultiplier, maxMultiplier] = item.volatility;
-    const multiplier = minMultiplier + random() * (maxMultiplier - minMultiplier);
+    const multiplier = item.category === 'GPU' ? gpuMarketMultiplier : minMultiplier + random() * (maxMultiplier - minMultiplier);
     const price = Math.max(1, Math.round(item.basePrice * multiplier / 5) * 5);
     items[item.id] = { available: inStock, price, change: Math.round((multiplier - 1) * 100), stockChance, event: null };
   });
   const evSlot = eventSlot();
   const active = eventIsActive();
   const event = active ? applyMarketEvent(items, evSlot) : null;
-  return { slot, eventSlot: evSlot, eventActive: active, event, items };
+  return { slot, eventSlot: evSlot, eventActive: active, event, items, pricingVersion: MARKET_PRICING_VERSION };
 }
 
 function createBlackMarket(slot = marketSlot()) {
   const random = seededRandom(hashSeed(`${slot}-pc-black-market`));
   const available = random() < 0.25;
   const items = {};
+  const gpuMarkup = -0.20 + random() * 0.40;
   SHOP.filter((item) => !item.starter && !item.legacy).forEach((item) => {
-    const markup = -0.20 + random() * 0.40;
+    const markup = item.category === 'GPU' ? gpuMarkup : -0.20 + random() * 0.40;
     const price = Math.max(1, Math.round((Number(item.basePrice) || 0) * 0.5 * (1 + markup) / 5) * 5);
     const stockChance = 0.90;
     items[item.id] = {
@@ -138,12 +144,12 @@ function createBlackMarket(slot = marketSlot()) {
       event: 'black_market'
     };
   });
-  return { slot, available, items };
+  return { slot, available, items, pricingVersion: MARKET_PRICING_VERSION };
 }
 function ensureBlackMarket() {
   if (!state || isLightMode()) return false;
   const slot = marketSlot();
-  if (!state.blackMarket || state.blackMarket.slot !== slot) {
+  if (!state.blackMarket || state.blackMarket.slot !== slot || state.blackMarket.pricingVersion !== MARKET_PRICING_VERSION) {
     state.blackMarket = createBlackMarket(slot);
     save();
     return true;
@@ -187,7 +193,7 @@ function ensureMarket() {
   const slot = marketSlot();
   const evSlot = eventSlot();
   const active = eventIsActive();
-  if (!state.market || state.market.slot !== slot || state.market.eventSlot !== evSlot || Boolean(state.market.eventActive) !== active) {
+  if (!state.market || state.market.slot !== slot || state.market.eventSlot !== evSlot || Boolean(state.market.eventActive) !== active || state.market.pricingVersion !== MARKET_PRICING_VERSION) {
     const previousEventSlot = Number(state.market?.eventSlot);
     state.market = createMarket(slot);
     state.blackMarket = createBlackMarket(slot);

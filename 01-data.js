@@ -1,4 +1,4 @@
-const GAME_VERSION = 'v2.0.17';
+const GAME_VERSION = 'v2.1.10';
 
 const LIGHT_START_BUILD = Object.freeze({
   CPU: 'cpu-i3-10100',
@@ -136,11 +136,21 @@ addCatalog('GPU', 'NVIDIA', 'GTX', [
 ], 0.62, [0.45, 2.45]);
 addCatalog('GPU', 'NVIDIA', 'RTX', [
   ['rtx-2060', 'GeForce RTX 2060', 1200, 40], ['rtx-2070', 'GeForce RTX 2070', 1550, 48], ['rtx-3060', 'GeForce RTX 3060', 1900, 57], ['rtx-4060', 'GeForce RTX 4060', 2200, 62],
-  ['rtx-4070', 'GeForce RTX 4070', 4200, 82], ['rtx-4070s', 'GeForce RTX 4070 SUPER', 5000, 91], ['rtx-4080s', 'GeForce RTX 4080 SUPER', 7800, 118], ['rtx-4090', 'GeForce RTX 4090', 10500, 145], ['rtx-5090', 'GeForce RTX 5090', 16500, 180]
+  ['rtx-4070', 'GeForce RTX 4070', 4200, 82], ['rtx-4070s', 'GeForce RTX 4070 SUPER', 5000, 91], ['rtx-4080s', 'GeForce RTX 4080 SUPER', 7800, 118], ['rtx-4090', 'GeForce RTX 4090', 10500, 145],
+  ['rtx-5050', 'GeForce RTX 5050', 2850, 60], ['rtx-5060', 'GeForce RTX 5060', 3750, 72], ['rtx-5060ti', 'GeForce RTX 5060 Ti', 4350, 82],
+  ['rtx-5070', 'GeForce RTX 5070', 6300, 101], ['rtx-5070ti', 'GeForce RTX 5070 Ti', 7800, 116], ['rtx-5080', 'GeForce RTX 5080', 11400, 147], ['rtx-5090', 'GeForce RTX 5090', 24750, 180]
 ], 0.50, [0.45, 2.85]);
 addCatalog('GPU', 'AMD', 'Radeon RX', [
-  ['rx-5500xt', 'Radeon RX 5500 XT', 900, 31], ['rx-6600', 'Radeon RX 6600', 1600, 50], ['rx-6700xt', 'Radeon RX 6700 XT', 2500, 68],
-  ['rx-7600', 'Radeon RX 7600', 2200, 62], ['rx-7700xt', 'Radeon RX 7700 XT', 3400, 77], ['rx-7800xt', 'Radeon RX 7800 XT', 4500, 88], ['rx-7900xt', 'Radeon RX 7900 XT', 6900, 110], ['rx-7900xtx', 'Radeon RX 7900 XTX', 8200, 128]
+  ['rx-550', 'Radeon RX 550', 150, 7], ['rx-560', 'Radeon RX 560', 220, 10], ['rx-570', 'Radeon RX 570', 320, 14], ['rx-580', 'Radeon RX 580', 420, 18], ['rx-590', 'Radeon RX 590', 500, 21],
+  ['rx-6400', 'Radeon RX 6400', 230, 11], ['rx-6500xt', 'Radeon RX 6500 XT', 370, 15],
+  ['rx-5500xt', 'Radeon RX 5500 XT', 850, 31], ['rx-5600xt', 'Radeon RX 5600 XT', 1200, 38], ['rx-5700xt', 'Radeon RX 5700 XT', 1600, 44],
+  ['rx-6600', 'Radeon RX 6600', 1800, 50], ['rx-6600xt', 'Radeon RX 6600 XT', 2050, 55], ['rx-6650xt', 'Radeon RX 6650 XT', 2250, 58],
+  ['rx-6700xt', 'Radeon RX 6700 XT', 2900, 68], ['rx-6750xt', 'Radeon RX 6750 XT', 3200, 72], ['rx-6800', 'Radeon RX 6800', 3900, 83],
+  ['rx-6800xt', 'Radeon RX 6800 XT', 4700, 95], ['rx-6900xt', 'Radeon RX 6900 XT', 5200, 105], ['rx-6950xt', 'Radeon RX 6950 XT', 5500, 112],
+  ['rx-7600', 'Radeon RX 7600', 2400, 62], ['rx-7600xt', 'Radeon RX 7600 XT', 2750, 66], ['rx-7700xt', 'Radeon RX 7700 XT', 3700, 77],
+  ['rx-7800xt', 'Radeon RX 7800 XT', 4900, 88], ['rx-7900gre', 'Radeon RX 7900 GRE', 6400, 102], ['rx-7900xt', 'Radeon RX 7900 XT', 7300, 110], ['rx-7900xtx', 'Radeon RX 7900 XTX', 8200, 128],
+  ['rx-9050', 'Radeon RX 9050', 2300, 58], ['rx-9060', 'Radeon RX 9060', 3150, 70], ['rx-9060xt', 'Radeon RX 9060 XT', 4550, 86],
+  ['rx-9070gre', 'Radeon RX 9070 GRE', 7000, 110], ['rx-9070', 'Radeon RX 9070', 9200, 120], ['rx-9070xt', 'Radeon RX 9070 XT', 10500, 132]
 ], 0.50, [0.45, 2.75]);
 addCatalog('GPU', 'Intel', 'Arc', [
   ['arc-a580', 'Intel Arc A580', 1100, 39], ['arc-a750', 'Intel Arc A750', 1450, 48], ['arc-b580', 'Intel Arc B580', 2600, 67]
@@ -350,7 +360,8 @@ addStarter('starter-easy-cooling', 'Cooling', 'Штатный кулер', 5);
 
 addStarter('starter-hard-gpu', 'GPU', 'Встроенная графика', 8);
 addStarter('starter-hard-case', 'Case', 'Старый корпус', 4);
-addStarter('starter-hard-mb', 'Motherboard', 'MSI PRO 1200-D3', 5);
+addStarter('starter-hard-mb', 'Motherboard', 'HP 2B28 (Nutmeg-P)', 5);
+SHOP.find(item => item.id === 'starter-hard-mb').desc = 'Плата HP Nutmeg-P (SSID 2B28) с припаянным Intel Pentium J2900, платформой BGA1170 и памятью DDR3.';
 addStarter('starter-hard-cooling', 'Cooling', 'Штатный кулер', 4);
 
 addStarter('starter-hardcore-cpu', 'CPU', 'Intel Celeron G5905', 8);
@@ -384,15 +395,24 @@ const GPU_TECH_METADATA = {
   'gpu-rtx-4070s': { gddr: 'GDDR6X', vramGb: 12 },
   'gpu-rtx-4080s': { gddr: 'GDDR6X', vramGb: 16 },
   'gpu-rtx-4090': { gddr: 'GDDR6X', vramGb: 24 },
+  'gpu-rtx-5050': { gddr: 'GDDR6', vramGb: 8 }, 'gpu-rtx-5060': { gddr: 'GDDR7', vramGb: 8 },
+  'gpu-rtx-5060ti': { gddr: 'GDDR7', vramGb: 16 }, 'gpu-rtx-5070': { gddr: 'GDDR7', vramGb: 12 },
+  'gpu-rtx-5070ti': { gddr: 'GDDR7', vramGb: 16 }, 'gpu-rtx-5080': { gddr: 'GDDR7', vramGb: 16 },
   'gpu-rtx-5090': { gddr: 'GDDR7', vramGb: 32 },
-  'gpu-rx-5500xt': { gddr: 'GDDR6', vramGb: 8 },
-  'gpu-rx-6600': { gddr: 'GDDR6', vramGb: 8 },
-  'gpu-rx-6700xt': { gddr: 'GDDR6', vramGb: 12 },
-  'gpu-rx-7600': { gddr: 'GDDR6', vramGb: 8 },
-  'gpu-rx-7700xt': { gddr: 'GDDR6', vramGb: 12 },
-  'gpu-rx-7800xt': { gddr: 'GDDR6', vramGb: 16 },
-  'gpu-rx-7900xt': { gddr: 'GDDR6', vramGb: 20 },
-  'gpu-rx-7900xtx': { gddr: 'GDDR6', vramGb: 24 },
+  'gpu-rx-550': { gddr: 'GDDR5', vramGb: 2 }, 'gpu-rx-560': { gddr: 'GDDR5', vramGb: 4 },
+  'gpu-rx-570': { gddr: 'GDDR5', vramGb: 4 }, 'gpu-rx-580': { gddr: 'GDDR5', vramGb: 8 }, 'gpu-rx-590': { gddr: 'GDDR5', vramGb: 8 },
+  'gpu-rx-6400': { gddr: 'GDDR6', vramGb: 4 }, 'gpu-rx-6500xt': { gddr: 'GDDR6', vramGb: 4 },
+  'gpu-rx-5500xt': { gddr: 'GDDR6', vramGb: 8 }, 'gpu-rx-5600xt': { gddr: 'GDDR6', vramGb: 6 }, 'gpu-rx-5700xt': { gddr: 'GDDR6', vramGb: 8 },
+  'gpu-rx-6600': { gddr: 'GDDR6', vramGb: 8 }, 'gpu-rx-6600xt': { gddr: 'GDDR6', vramGb: 8 }, 'gpu-rx-6650xt': { gddr: 'GDDR6', vramGb: 8 },
+  'gpu-rx-6700xt': { gddr: 'GDDR6', vramGb: 12 }, 'gpu-rx-6750xt': { gddr: 'GDDR6', vramGb: 12 },
+  'gpu-rx-6800': { gddr: 'GDDR6', vramGb: 16 }, 'gpu-rx-6800xt': { gddr: 'GDDR6', vramGb: 16 },
+  'gpu-rx-6900xt': { gddr: 'GDDR6', vramGb: 16 }, 'gpu-rx-6950xt': { gddr: 'GDDR6', vramGb: 16 },
+  'gpu-rx-7600': { gddr: 'GDDR6', vramGb: 8 }, 'gpu-rx-7600xt': { gddr: 'GDDR6', vramGb: 16 },
+  'gpu-rx-7700xt': { gddr: 'GDDR6', vramGb: 12 }, 'gpu-rx-7800xt': { gddr: 'GDDR6', vramGb: 16 },
+  'gpu-rx-7900gre': { gddr: 'GDDR6', vramGb: 16 }, 'gpu-rx-7900xt': { gddr: 'GDDR6', vramGb: 20 }, 'gpu-rx-7900xtx': { gddr: 'GDDR6', vramGb: 24 },
+  'gpu-rx-9050': { gddr: 'GDDR6', vramGb: 8 }, 'gpu-rx-9060': { gddr: 'GDDR6', vramGb: 8 },
+  'gpu-rx-9060xt': { gddr: 'GDDR6', vramGb: 16 }, 'gpu-rx-9070gre': { gddr: 'GDDR6', vramGb: 12 },
+  'gpu-rx-9070': { gddr: 'GDDR6', vramGb: 16 }, 'gpu-rx-9070xt': { gddr: 'GDDR6', vramGb: 16 },
   'gpu-arc-a580': { gddr: 'GDDR6', vramGb: 8 },
   'gpu-arc-a750': { gddr: 'GDDR6', vramGb: 8 },
   'gpu-arc-b580': { gddr: 'GDDR6', vramGb: 12 }
@@ -428,9 +448,15 @@ function inferredReleaseYear(item) {
       'gpu-gtx-1050': 2016, 'gpu-gtx-1050ti': 2016, 'gpu-gtx-1060': 2016, 'gpu-gtx-1070': 2016, 'gpu-gtx-1080': 2016, 'gpu-gtx-1080ti': 2017,
       'gpu-gtx-1650': 2019, 'gpu-gtx-1660s': 2019,
       'gpu-rtx-2060': 2019, 'gpu-rtx-2070': 2018, 'gpu-rtx-3060': 2021, 'gpu-rtx-4060': 2023,
-      'gpu-rtx-4070': 2023, 'gpu-rtx-4070s': 2024, 'gpu-rtx-4080s': 2024, 'gpu-rtx-4090': 2022, 'gpu-rtx-5090': 2025,
-      'gpu-rx-5500xt': 2019, 'gpu-rx-6600': 2021, 'gpu-rx-6700xt': 2021, 'gpu-rx-7600': 2023, 'gpu-rx-7700xt': 2023,
-      'gpu-rx-7800xt': 2023, 'gpu-rx-7900xt': 2023, 'gpu-rx-7900xtx': 2022,
+      'gpu-rtx-4070': 2023, 'gpu-rtx-4070s': 2024, 'gpu-rtx-4080s': 2024, 'gpu-rtx-4090': 2022,
+      'gpu-rtx-5050': 2025, 'gpu-rtx-5060': 2025, 'gpu-rtx-5060ti': 2025, 'gpu-rtx-5070': 2025, 'gpu-rtx-5070ti': 2025, 'gpu-rtx-5080': 2025, 'gpu-rtx-5090': 2025,
+      'gpu-rx-550': 2017, 'gpu-rx-560': 2017, 'gpu-rx-570': 2017, 'gpu-rx-580': 2017, 'gpu-rx-590': 2018,
+      'gpu-rx-6400': 2022, 'gpu-rx-6500xt': 2022, 'gpu-rx-5500xt': 2019, 'gpu-rx-5600xt': 2020, 'gpu-rx-5700xt': 2019,
+      'gpu-rx-6600': 2021, 'gpu-rx-6600xt': 2021, 'gpu-rx-6650xt': 2022, 'gpu-rx-6700xt': 2021, 'gpu-rx-6750xt': 2022,
+      'gpu-rx-6800': 2020, 'gpu-rx-6800xt': 2020, 'gpu-rx-6900xt': 2020, 'gpu-rx-6950xt': 2022,
+      'gpu-rx-7600': 2023, 'gpu-rx-7600xt': 2024, 'gpu-rx-7700xt': 2023, 'gpu-rx-7800xt': 2023,
+      'gpu-rx-7900gre': 2024, 'gpu-rx-7900xt': 2023, 'gpu-rx-7900xtx': 2022,
+      'gpu-rx-9050': 2026, 'gpu-rx-9060': 2026, 'gpu-rx-9060xt': 2025, 'gpu-rx-9070gre': 2025, 'gpu-rx-9070': 2025, 'gpu-rx-9070xt': 2025,
       'gpu-arc-a580': 2023, 'gpu-arc-a750': 2022, 'gpu-arc-b580': 2024
     };
     if (exact[id]) return exact[id];
