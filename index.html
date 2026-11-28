@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>PC Builder — v2.0.17</title>
+  <title>PC Builder — v2.1.10</title>
   <link rel="stylesheet" href="style.css">
   <meta name="theme-color" content="#101317">
 </head>
@@ -23,7 +23,23 @@
         <h1>PC Builder</h1>
         <p class="subtitle">Собери ПК. Играй. Зарабатывай.</p>
       </div>
-      <div class="money">💰 $<span id="money">0</span></div>
+      <div class="topbar-right">
+        <div class="money">💰 $<span id="money">0</span></div>
+        <div id="miniUpscalerControls" class="mini-upscaler-controls hidden" aria-label="Настройки апскейлинга мини-игр">
+          <div class="mini-upscaler-control" id="miniFsrControl">
+            <button type="button" id="miniFsrToggle" class="mini-upscaler-toggle" data-mini-upscaler-toggle="fsr" aria-haspopup="true" aria-expanded="false">FSR · Выкл. ▾</button>
+            <div id="miniFsrMenu" class="mini-upscaler-menu hidden" role="menu"></div>
+          </div>
+          <div class="mini-upscaler-control hidden" id="miniDlssControl">
+            <button type="button" id="miniDlssToggle" class="mini-upscaler-toggle" data-mini-upscaler-toggle="dlss" aria-haspopup="true" aria-expanded="false">DLSS · Выкл. ▾</button>
+            <div id="miniDlssMenu" class="mini-upscaler-menu hidden" role="menu"></div>
+          </div>
+          <div class="mini-upscaler-control hidden" id="miniXessControl">
+            <button type="button" id="miniXessToggle" class="mini-upscaler-toggle" data-mini-upscaler-toggle="xess" aria-haspopup="true" aria-expanded="false">XeSS · Выкл. ▾</button>
+            <div id="miniXessMenu" class="mini-upscaler-menu hidden" role="menu"></div>
+          </div>
+        </div>
+      </div>
     </header>
 
     <section id="mainMenuScreen" class="screen menu-screen">
@@ -43,7 +59,7 @@
       <div id="continueWrap" class="continue-wrap hidden">
         <button id="continueBtn" class="menu-link-btn">↩ Продолжить текущую игру</button>
       </div>
-      <div class="menu-version">PC Builder • v2.0.17</div>
+      <div class="menu-version">PC Builder • v2.1.10</div>
     </section>
 
     <section id="modeScreen" class="screen hidden">
@@ -68,6 +84,12 @@
           <span>Практически голая система</span>
           <span class="mode-lock-icon" aria-hidden="true"><b></b></span>
         </button>
+        <div class="practice-mode-choice">
+          <button class="mode-card practice" data-mode="practice">
+            <b>🧪 Практика</b>
+            <span>Свободная сборка, изучение категорий и проверка производительности.</span>
+          </button>
+        </div>
         <div class="light-mode-choice">
           <button class="mode-card light" data-mode="light">
             <b>🔵 Лайт</b>
@@ -164,6 +186,67 @@
           <div class="hardcore-confirm-actions">
             <button id="hardcoreConfirmYes" class="primary">Да, продолжить</button>
             <button id="hardcoreConfirmNo" class="small">Нет, назад</button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <section id="practiceScreen" class="screen practice-screen hidden" aria-label="Practice mode">
+      <div class="practice-screen-header">
+        <button type="button" id="practiceBackBtn" class="small">← Выйти из режима</button>
+        <div class="practice-title-wrap"><h2 id="practiceTitle">Практика</h2><p id="practiceSubtitle">Свободная рабочая область для изучения комплектующих и сборки.</p></div>
+      </div>
+      <section class="practice-workspace panel">
+        <div class="practice-part-search">
+          <label for="practicePartSearch" id="practicePartSearchLabel">🔎 Быстрый поиск комплектующих</label>
+          <div class="practice-part-search-wrap">
+            <span class="practice-part-search-icon" aria-hidden="true">🔍</span>
+            <input id="practicePartSearch" type="search" autocomplete="off" aria-autocomplete="list" aria-controls="practicePartSuggestions" placeholder="Например: Ryzen 5 5600, RTX 4060, 16 GB DDR4">
+            <div id="practicePartSuggestions" class="practice-part-suggestions" role="listbox" aria-label="Подходящие комплектующие" hidden></div>
+          </div>
+        </div>
+        <div class="practice-category-bar" id="practiceCategoryBar" role="tablist" aria-label="Категории деталей"></div>
+        <div class="practice-tree-head"><div><strong id="practiceTreeTitle">Все компоненты</strong><span id="practiceTreeHint">Выбери ветку, затем серию и конкретную деталь.</span></div><button type="button" id="practiceResetBuildBtn" class="small danger">↺ Очистить сборку</button></div>
+        <div id="practiceTree" class="practice-tree"></div>
+      </section>
+      <section class="practice-build panel">
+        <div class="practice-build-head"><div><h3 id="practiceBuildTitle">🖥️ Наша сборка</h3><span id="practiceBuildHint">Компоненты можно менять в любой момент.</span></div><div class="practice-stats"><div><span id="practicePowerLabel">Мощность</span><b id="practicePower">0</b></div><div><span id="practiceCompatibilityLabel">Совместимость</span><b id="practiceCompatibility">0%</b></div><div><span id="practiceCostLabel">Реальная стоимость</span><b id="practiceCost">$0</b></div></div></div>
+        <div id="practiceBuildSlots" class="practice-build-slots"></div>
+        <div id="practiceCompatibilityIssues"></div>
+        <div class="practice-fps"><div><strong id="practiceFpsTitle">🎮 FPS / performance</strong><span id="practiceFpsHint">Введите игру или программу. Для игр показывается примерный диапазон FPS в 1080p High.</span></div><div class="practice-fps-search"><div class="practice-fps-input-wrap"><div id="practiceFpsSuggestions" class="practice-fps-suggestions" role="listbox" aria-label="Game and app suggestions" hidden></div><input id="practiceFpsInput" type="text" autocomplete="off" aria-autocomplete="list" aria-controls="practiceFpsSuggestions" placeholder="Example: Cyberpunk 2077"></div><button id="practiceFpsBtn" type="button" class="primary">Проверить</button></div><div id="practiceFpsResult" class="practice-fps-result" aria-live="polite"></div></div>
+      </section>
+    </section>
+
+    <div id="practiceEquipToast" class="practice-equip-toast hidden" role="status" aria-live="polite" aria-atomic="true">
+      <span class="practice-equip-toast-check" aria-hidden="true">✓</span>
+      <span><strong id="practiceEquipToastTitle">Деталь установлена</strong><small id="practiceEquipToastName"></small></span>
+    </div>
+
+    <div id="practiceGameModal" class="practice-game-modal hidden" aria-hidden="true">
+      <div class="practice-game-modal-backdrop" data-practice-game-close></div>
+      <section class="practice-game-modal-window" role="dialog" aria-modal="true" aria-labelledby="practiceGameModalTitle">
+        <header class="practice-game-modal-header">
+          <div><span class="practice-game-modal-eyebrow">PC BUILDER · PRACTICE</span><h2 id="practiceGameModalTitle">Game title</h2></div>
+          <button id="practiceGameCloseBtn" type="button" class="practice-game-modal-close" data-practice-game-close aria-label="Close game details">×</button>
+        </header>
+        <div class="practice-game-modal-content">
+          <div class="practice-game-artwork">
+            <img id="practiceGameImage" class="hidden" alt="">
+            <div id="practiceGameImageFallback" class="practice-game-image-fallback"><span>🎮</span><b id="practiceGameImageFallbackTitle">GAME ARTWORK</b><small id="practiceGameImageFallbackHint">Place an image in the <code>im</code> folder</small></div>
+          </div>
+          <div class="practice-game-details">
+            <div class="practice-game-meta">
+              <span id="practiceGameYear">Release year: —</span>
+              <span id="practiceGameGenre">Genre</span>
+              <span id="practiceGamePlatform">Platform</span>
+            </div>
+            <p id="practiceGameDescription" class="practice-game-description"></p>
+            <div id="practiceGameSettings" class="practice-game-settings" aria-label="Game performance settings"></div>
+            <section class="practice-game-fps-panel" aria-live="polite">
+              <div><span id="practiceGameFpsLabel">FPS · 1080p</span><strong id="practiceGameFps">—</strong></div>
+              <p id="practiceGameFpsNote">Install a CPU and GPU to calculate FPS.</p>
+            </section>
+            <p id="practiceGameDisclaimer" class="practice-game-disclaimer">FPS is an estimate generated by the Practice model, not a benchmark result.</p>
           </div>
         </div>
       </section>
@@ -653,6 +736,7 @@
   <div id="lightGuideSpotlight" class="light-guide-spotlight" aria-hidden="true"></div>
 
   <div id="lightCoach" class="light-coach" aria-live="polite" aria-atomic="true">
+    <button id="lightCoachDragHandle" class="light-coach-drag-handle" type="button" aria-label="Drag tutorial" title="Hold and drag">⠿</button>
     <div id="lightCoachKind" class="light-coach-kind">🎓 Обучение</div>
     <strong id="lightCoachTitle"></strong>
     <p id="lightCoachText"></p>
@@ -753,6 +837,7 @@
   <script src="12-achievements.js"></script>
   <script src="13-settings-update-ui.js"></script>
   <script src="15-problem-mode.js"></script>
+  <script src="16-practice-mode.js"></script>
   <script src="14-main.js"></script>
 </body>
 </html>

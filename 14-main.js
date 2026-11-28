@@ -16,6 +16,10 @@ function requestModeStart(mode) {
     openLightTrainingConfirm();
     return;
   }
+  if (mode === 'practice') {
+    openPracticeWorkspace();
+    return;
+  }
   start(mode);
 }
 
@@ -37,6 +41,9 @@ $('loadGameBtn').addEventListener('click', openLoadModal);
 $('continueBtn').addEventListener('click', () => { if (state) render(); });
 $('lightCompleteCheckBtn')?.addEventListener('click', () => { if (typeof runLightCompleteCheck === 'function') runLightCompleteCheck(); });
 $('backToMenuBtn').addEventListener('click', showMainMenu);
+$('practiceBackBtn')?.addEventListener('click', () => { closePracticeWorkspace(); showModeScreen(); });
+$('practiceResetBuildBtn')?.addEventListener('click', () => practiceClearBuild());
+$('practiceFpsBtn')?.addEventListener('click', practiceRunFps);
 $('lightTrainingStartBtn')?.addEventListener('click', confirmLightTrainingStart);
 $('lightTrainingCancelBtn')?.addEventListener('click', closeLightTrainingConfirm);
 $('infoBtn').addEventListener('click', openInfo);
@@ -55,6 +62,7 @@ document.addEventListener('keydown', (event) => {
     if (!$('knowledgeLevelModal')?.classList.contains('hidden')) return;
     if (!$('knowledgeTrainingModal')?.classList.contains('hidden')) return;
     if (!$('problemDifficultyModal')?.classList.contains('hidden')) { problemCloseDifficulty(); return; }
+    if (!$('practiceScreen')?.classList.contains('hidden')) { closePracticeWorkspace(); showModeScreen(); return; }
     if (!$('problemDetailDrawer')?.classList.contains('open')) { if (!$('problemScreen')?.classList.contains('hidden')) { problemCloseMode(); showModeScreen(); return; } } else { problemCloseDrawer(); return; }
     if (!$('examModal')?.classList.contains('hidden')) return;
     if (!$('examAnalysisModal')?.classList.contains('hidden')) { closeExamAnalysis(); return; }
@@ -85,6 +93,20 @@ document.addEventListener('fullscreenchange', () => {
   if (btn) btn.textContent = document.fullscreenElement ? '⛶ Выйти из полноэкранного режима' : '⛶ Полноэкранный режим';
 });
 
+document.addEventListener('click',event=>{
+  const toggle=event.target.closest('[data-mini-upscaler-toggle]');
+  const option=event.target.closest('[data-mini-upscaler-option]');
+  if(option){setMiniGameUpscaler(option.dataset.miniUpscalerOption,option.dataset.miniUpscalerMode);return;}
+  if(toggle){
+    if(toggle.disabled) return;
+    const menu=$(toggle.id.replace('Toggle','Menu'));
+    const willOpen=menu?.classList.contains('hidden');
+    closeMiniUpscalerMenus();
+    if(menu&&willOpen){menu.classList.remove('hidden');toggle.setAttribute('aria-expanded','true');}
+    return;
+  }
+  if(!event.target.closest('.mini-upscaler-control')) closeMiniUpscalerMenus();
+});
 $('miniGamesTab').addEventListener('click', () => setEarnTab('games'));
 $('afkTab').addEventListener('click', () => setEarnTab('afk'));
 $('aiTab').addEventListener('click', () => setEarnTab('ai'));

@@ -61,7 +61,7 @@ const I18N_EXAM_DYNAMIC_PHRASES = [
 
 const I18N_EXACT = {
   'Собери ПК. Играй. Зарабатывай.':'Build a PC. Play. Earn.',
-  '▶ Начать':'▶ Start',
+  '▶ Начать':'▶ Start','🧪 Практика':'🧪 Practice','Свободная сборка, изучение категорий и проверка производительности.':'Freeform building, component exploration, and performance testing.','← Выйти из режима':'← Exit Practice','Практика':'Practice','Свободная рабочая область для изучения комплектующих и сборки.':'A free workspace for learning components and building a PC.','Все детали':'All Components','Все компоненты':'All Components','Выбери ветку, затем серию и конкретную деталь.':'Choose a branch, then a family and a specific component.','↺ Очистить сборку':'↺ Clear Build','🖥️ Наша сборка':'🖥️ Our Build','Компоненты можно менять в любой момент.':'Components can be changed at any time.','Мощность':'Power','Совместимость':'Compatibility','Реальная стоимость':'Real Cost','Не выбрано':'Not selected','Установлено':'Equipped','Установить':'Use','Проверить':'Check','FPS / performance':'FPS / performance','Введите название игры или программы. Игровой FPS рассчитан для 1080p High.':'Enter a game or program name. Game FPS is estimated at 1080p High.','Свободная сборка':'Freeform Build',
   '🎓 Хочу пройти обучение':'🎓 Start my tutorial','🐢 Слабая или отсутствующая GPU':'🐢 Weak or missing GPU','CPU знает, что должно происходить, но картинка рисуется рывками.':'The CPU knows what should happen, but the picture is rendered with stutter.','⚡ Хороший CPU + хорошая GPU':'⚡ Good CPU + good GPU','CPU успевает давать задачи, а GPU успевает быстро рисовать кадры.':'The CPU keeps up with the tasks, and the GPU renders frames quickly.','CPU and GPU example':'CPU and GPU example','Я уже всё знаю':'I already know this','Выбери свой уровень знаний':'Choose your knowledge level','Выбери самый близкий вариант. Здесь нет правильного ответа — от этого зависит только то, с чего начнётся обучение.':'Choose the closest option. There is no right or wrong answer; it only changes where your course starts.','Ничего не знаю':'Complete beginner','Что-то слышал':'I have heard some terms','Знаю базу':'I know the basics','Хорошо разбираюсь':'I know my way around PCs','Готов собирать ПК':'Ready to build a PC','Не понимаю, чем CPU отличается от GPU и зачем вообще нужны детали.':"I don't know what a CPU or GPU is, or why the different parts are needed.",'Слышал про RTX 5090, Ryzen, Intel и другие известные названия.':'I have heard of the RTX 5090, Ryzen, Intel, and other familiar names.','Знаю, что такое FPS, пинг и некоторые основные комплектующие.':'I know what FPS and ping are, and I know some of the main PC parts.','Знаю основные компоненты, многие марки и понимаю базовую совместимость.':'I know the main components, many common brands, and the basics of compatibility.','Уже готов сам собрать компьютер в реальной жизни и хочу проверить знания.':'I am ready to build a PC in real life and want to test my knowledge.','PC BUILDER · ОБУЧЕНИЕ':'PC BUILDER · TRAINING','Пропустить':'Skip','Завершить':'Finish','Лайт-курс':'Light course','Урок':'Lesson','Первый ПК: с нуля':'First PC: from zero','Читаем железо':'Reading hardware','Баланс и совместимость':'Balance and compatibility','Практика начинается здесь':'Practice starts here','Лайт-режим теперь ведёт тебя по отдельному курсу: смотри подсказки и пробуй сам.':'Light Mode now guides you through a separate course: read the hints and try things yourself.','Продолжай сам':'Keep going yourself', '📂 Загрузить':'📂 Load','ℹ Информация':'ℹ Information','🏆 Достижения':'🏆 Achievements','⚙ Настройки':'⚙ Settings','🎓 Обучение':'🎓 Tutorial','↩ Продолжить текущую игру':'↩ Continue current game','Выбери режим':'Choose a mode','Один режим — одно прохождение.':'One mode — one playthrough.','← В меню':'← Back to menu',
   '🟢 Лёгкий':'🟢 Easy','Нормальный стартовый ПК':'Normal starter PC','🟡 Сложный':'🟡 Hard','Слабый ПК и маленький бюджет':'Weak PC and a small budget','🔴 Хардкор':'🔴 Hardcore','Практически голая система':'Almost bare system','🔵 Лайт':'🔵 Light','Спокойный режим без лишней экономики и случайных событий. При запуске можно включить новое обучение.':'A calm mode without extra economy or random events. You can enable the new tutorial when starting.',
   '🎓 Лайт-режим':'🎓 Light mode','Включить новое обучение?':'Enable the new tutorial?','По умолчанию обучение выключено. При включении подсказки будут объяснять комплектующие и помогать разбирать ошибки прямо во время этого прохождения.':'The tutorial is disabled by default. When enabled, hints will explain components and help you understand mistakes during this playthrough.','Включить обучение в этом прохождении':'Enable the tutorial for this playthrough','Начать Лайт':'Start Light','Перейти к Лайту':'Go to Light','🛠 Полная проверка':'🛠 Complete Check','Назад':'Back',
@@ -85,7 +85,7 @@ const I18N_EXACT = {
   'Компоненты некуда подключить.':'There is nowhere to connect the components.','Без RAM система не сможет нормально пройти POST.':'Without RAM, the system cannot complete POST normally.','Операционной системе неоткуда загружаться.':'The operating system has nowhere to boot from.','Системе нечем получать питание.':'The system has no power source.','Для запуска нужен установленный загрузочный образ ОС.':'A bootable operating system image is required.',
   'Покупка недоступна: товар больше нельзя купить по текущему состоянию рынка.':'Purchase unavailable: this item cannot currently be bought because of the market state.','Деталь отправлена в инвентарь.':'The component was sent to your inventory.','Получено достижение':'Achievement unlocked','Продажа детали':'Component sale','Шанс быть обнаруженным при продаже':'Chance of being detected while selling','При обнаружении штраф составит':'If detected, the fine will be','Покупки заблокированы':'Purchases are blocked','выплаты −10%':'payouts −10%','Покупка недоступна':'Purchase unavailable','Чёрный рынок закрыт':'Black Market is closed','или товар уже куплен':'or the item was already purchased','чёрном рынке':'Black Market','Куплено на чёрном рынке':'Purchased on the Black Market',
 
-  'Экзамен пройден.':'Exam passed.','Экзамен не пройден.':'Exam failed.','Экзамен провален — разбор ошибок обязателен':'Exam failed — error review is required','🔎 Разбор твоей сборки':'🔎 Review of your build',
+  'Экзамен пройден.':'Exam passed.','Экзамен не пройден.':'Exam failed.','Экзамен провален — разбор ошибок обязателен':'Exam failed — Error Review is required','🔎 Разбор твоей сборки':'🔎 Review of your build',
   'Ты русский?':'Are you Russian?','PC Builder по умолчанию открыт на английском языке. Если ты русский — нажми кнопку ниже и переключи сайт на русский.':'PC Builder opens in English by default. If you are Russian, click the button below to switch the site to Russian.','🇷🇺 Да, русский':'🇷🇺 Yes, Russian','🇬🇧 Оставить English':'🇬🇧 Keep English'
 };
 const I18N_WORDS = {
@@ -378,7 +378,7 @@ const I18N_QUALITY_EXACT = {
   "Понятно, вернуться к сборке": "Got it, return to the build",
   "Хорошо, закончить обучение": "Okay, finish the tutorial",
   "Экзамен завершён. Хочешь сохранить это прохождение?": "The exam is finished. Would you like to save this playthrough?",
-  "Экзамен провален — разбор ошибок обязателен": "Exam failed — error review is required",
+  "Экзамен провален — разбор ошибок обязателен": "Exam failed — Error Review is required",
   "🔎 Разбор твоей сборки": "🔎 Build Review",
   "📝 Экзамен": "📝 Exam",
   "📦 Экзамен завершён": "📦 Exam Finished",
@@ -432,8 +432,94 @@ function localizeNode(root=document){
   root.querySelectorAll?.('input[placeholder],textarea[placeholder],[title],[aria-label]').forEach(el=>{if(shouldSkipLocalizationNode(el))return;['placeholder','title','aria-label'].forEach(attr=>{if(el.hasAttribute(attr)){const v=el.getAttribute(attr),t=translateRuText(v);if(t!==v)el.setAttribute(attr,t);}});});
 }
 
-const UPDATE_LOG_EN = `v2.0.17 — IDEAL COMPATIBILITY SCORING AND LIGHT STARTER SYNC
+const UPDATE_LOG_EN = `v2.1.10 — MINI-GAME INPUT LATENCY AND REWARD BALANCE
 
+- Mini-game clicks and gameplay key inputs now use an FPS-based input delay: about 2 seconds at 10 FPS and 20 ms at 100 FPS or above. The delay follows the live FPS, including the selected mini-game upscaler.
+- Arrow keys and Space no longer scroll the page while a mini-game is active. Text entry stays responsive; submit actions are delayed with gameplay input.
+- Added individual reward multipliers: Math ×2, Kotokbasik ×1.5, Typing Machine ×3, Order ×1.5, Simon ×3, Dodge ×2, Snake ×3, Maze ×1.5, Pong ×5, Breakout ×3, Flappy ×2.5, Neon Track ×2.5, Asteroids ×2.5, Target Storm ×1.5, Tetris ×4, Rhythm ×2, Pixel Runner ×5, and Space Shooter ×3. Other mini-games keep their previous rewards.
+- Reworked Target Storm: the target now travels in multiple directions, changes heading, and bounces around the playfield rather than oscillating almost in place.
+
+v2.1.9 — GPU PRICE BALANCE AND FSR GRAPHICS DETECTION
+
+- Increased base prices for every GeForce RTX 50-series card by 50%.
+- GPU market price movement now uses a shared category multiplier, preserving price differences between graphics-card models; existing saved market prices are regenerated once for the new pricing version.
+- Fixed FSR availability: it is enabled when the build has either a discrete graphics card or a working CPU iGPU. It is disabled only when neither graphics device is present. A discrete GPU works with a CPU that has no integrated graphics.
+- Rebalanced base prices across all 32 Radeon RX models using current cross-generation gaming performance tiers. RX 9070 is fixed at $9,200 and RX 7900 XTX remains at $8,200; existing market prices refresh once through the pricing-version migration.
+
+v2.1.8 — MINI-GAME UPSCALING, COMPONENT SEARCH AND MORE GPUS
+
+- Added dedicated FSR, DLSS, and XeSS information tabs to the main-menu encyclopedia.
+- Added a Practice quick-search field with component suggestions, one-click installation into the build, and a green five-second confirmation toast.
+- Added FSR, DLSS, and XeSS controls beside the balance in Easy, Hard, and Hardcore modes. Availability follows the installed CPU and GPU; controls lock while a mini-game is running.
+- Upscaling increases the simulated mini-game FPS and softens only gameplay elements. Stronger performance presets add more blur while the HUD, counters, and controls remain sharp.
+- Added an FPS badge to mini-games that previously had no FPS display.
+- Replaced the Hard-mode starter motherboard with HP 2B28 (Nutmeg-P), using the BGA1170 / DDR3 platform for the Pentium J2900 starter system.
+- Expanded the catalog with GeForce RTX 5050–5090 and Radeon RX models from RX 550 through RX 9070 XT.
+
+v2.1.7 — WEIGHTED FPS MODEL AND WIDER GAME CALIBRATION
+
+- Replaced linear CPU/GPU averaging with weighted bottleneck scaling. A powerful CPU can no longer hide a very weak GPU in GPU-heavy games, and vice versa.
+- Reviewed the reference FPS values for the Ryzen 5 5600 + GTX 1660 Super combo across the Practice library using current same-pair estimates where available.
+- Kept Cyberpunk 2077 close to 39 FPS at 1080p High Native; Starfield is calibrated around 20 FPS. Other titles without direct matching tests remain clearly labelled as estimates.
+
+v2.1.6 — MORE ACCURATE FPS AND INTEGRATED GRAPHICS
+
+- Added FPS estimates for CPUs with integrated graphics when no discrete graphics card is selected. If the CPU has no iGPU either, the result shows the red <10 floor with a clear note that the PC cannot output an image.
+- Removed artificial minimum CPU/GPU scaling floors that inflated performance on very weak systems.
+- Split FSR, DLSS, and XeSS gains by technology and mode; the gain is reduced in CPU-limited games and adjusted by resolution.
+- Recalibrated Starfield to about 20–21 FPS and Cyberpunk 2077 to about 39 FPS at 1080p High Native on the Ryzen 5 5600 + GTX 1660 Super reference build; narrowed the display range to ±5%.
+
+v2.1.5 — FPS MODEL AND LIVE GAME SETTINGS
+
+- Recalibrated Practice FPS around a Ryzen 5 5600 + GeForce GTX 1660 Super reference build instead of treating component scores as direct percentages.
+- Added per-game resolution controls (720p, 1080p, 1440p/2K, and 2160p/4K where listed) and live FPS recalculation.
+- Added game-specific FSR options, plus DLSS for RTX cards and XeSS for Intel Arc cards where the title supports them. All upscalers default to Off and only one can be active at a time.
+- Results below 10 FPS now display “<10” in red.
+
+v2.1.4 — LIGHT EXAM AT 100 POWER AND GAME INFO MODAL
+
+- Lowered the Light Mode exam unlock requirement from 250 to 100 PC power. The full compatibility check is still required.
+- Updated the guided Light course goals and feedback to match the new 100+ power requirement.
+- Replaced the compact Practice FPS result with a full-screen game details view showing artwork, release year, genre, platform, description, and the estimated FPS range.
+- Added image lookup from the local im/ folder. Supported file formats are JPG, JPEG, PNG, and WebP; image names use each game's Practice ID.
+- Added descriptions and release years for all 28 games in the Practice library.
+
+v2.1.3 — PRACTICE TREE CONNECTORS AND EXPANDED BRANCHES
+
+- Added connected branch lines from each manufacturer/category node down to its series branches, including a vertical spine on mobile layouts.
+- Removed the two-open-branches limit. Any number of series within a section can now stay expanded at the same time.
+- Compact Practice action buttons now show “Уст.” in narrow multi-branch columns so they never overflow their component cards; full labels remain available as tooltips and accessible names.
+
+v2.1.2 — PRACTICE WORKSPACE REFINEMENTS
+
+- The build summary is now a normal final section at the bottom of the Practice page; it no longer sticks to the viewport while scrolling.
+- Multiple component-family branches can stay expanded at the same time. For branches with three or more families, up to two detail columns remain open; opening another replaces the least recently opened column.
+- Single-family branches show component cards in three columns; two-family branches show two columns per family. Larger family trees use a rotating two-column detail view.
+- The most recently interacted family and component are outlined in yellow.
+- Added live game/application suggestions above the search field, showing up to six close matches. Selecting a suggestion immediately opens its FPS or performance result.
+
+v2.1.1 — PRACTICE TREE AND FPS RANGE UPDATE
+
+- Practice series now expand their component cards directly beneath the selected series, pushing later manufacturer branches downward instead of placing the list at the bottom.
+- Expanded the Practice FPS library with Apex Legends, Minecraft, Roblox, Counter-Strike 2, VALORANT, Overwatch 2, Dark Souls, Elden Ring, GTA IV/V/VI, Red Dead Redemption 1/2, and additional popular games.
+- FPS results now show an estimated range (for example, 77–94 FPS). Estimates above 144 FPS are displayed as 144+.
+- GTA VI is listed, but its PC FPS estimate is intentionally unavailable because the game has launched for consoles and no PC version or PC requirements have been announced.
+- Added English and Russian aliases for common game names.
+
+v2.1.0 — PRACTICE WORKSPACE
+
+- Added Practice Mode beside Light Mode with a visual component-branch workspace.
+- Added category tabs, manufacturer/family branches, and selectable catalog components.
+- Added a Practice build panel with PC power, compatibility, and real catalog component cost.
+- Added a game/program lookup with estimated 1080p High FPS for supported games.
+- Practice Mode is a separate sandbox and does not change the active game state.
+
+v2.0.17 — IDEAL COMPATIBILITY SCORING AND LIGHT STARTER SYNC
+
+- Fixed the mandatory failed-exam review title so it is fully localized in English as “❌ Exam failed — Error Review is required”.
+- Fixed the Power Supply Too Basic exam error so its full explanation is generated in English in English mode instead of relying only on the later text-localization pass.
+- Fixed Light Mode on mobile so the guided coach can be dragged manually and keeps the player-selected position instead of moving after catalog scrolling.
+- Fixed the exam-analysis action text so the buttons are generated in the active language immediately.
 - Fixed the English translation of the Basic Power Supply problem so the title and full explanation are entirely in English.
 - Reworked the “Ideal Compatibility” exam criterion: it now scores how well the CPU, GPU, RAM, motherboard, PSU, cooling, storage, and case are matched by performance class and system level instead of simply checking whether the PC works.
 - Strong CPU/GPU bottlenecks can now receive 0/8 for the pairing portion, while well-matched adjacent performance classes can still receive the full pairing score.
@@ -447,15 +533,15 @@ const UPDATE_LOG_EN = `v2.0.17 — IDEAL COMPATIBILITY SCORING AND LIGHT STARTER
 v2.0.16 — COMPLETE LIGHT MODE TRAINING AND EXAM PATH
 
 - Extended the guided Light Mode course so it no longer ends after the basic component lessons. The player is now guided toward a real working PC and the exam requirements.
-- Added a dynamic 250+ PC power goal: the player may choose their own upgrades instead of following a memorized fixed build.
+- Added a dynamic 100+ PC power goal: the player may choose their own upgrades instead of following a memorized fixed build.
 - Added a dedicated “Complete Check” button in Light Mode. It runs the full compatibility check and is used as the final practical checkpoint before the exam.
-- The guided course now finishes only after the build reaches 250+ power and passes the complete compatibility check.
+- The guided course now finishes only after the build reaches 100+ power and passes the complete compatibility check.
 - The Light Mode starter RAM now uses the actual catalog item “8 GB DDR3” directly, keeping the starting memory exactly synchronized with the catalog.
 - Fixed the English advanced-access button to read “Go to Light” instead of leaking the Russian text.
 - Passing the Light Mode exam still stores the access flag separately, so Hardcore and Problem Mode remain unlocked after the exam even if the Light playthrough is closed or reset.
 - Fixed mixed Russian text in the English advanced-access and exam feedback messages.
 - Fixed the Light Mode Black Market control so neither the market button nor its lock icon appears in Light Mode.
-- Fixed the 250+ power training step so the power number is not highlighted, the screen is not darkened, and the catalog remains freely usable while building.
+- Fixed the 100+ power training step so the power number is not highlighted, the screen is not darkened, and the catalog remains freely usable while building.
 - Fixed the Light Mode Complete Check flow: the diagnostic modal can now be closed normally, the training click guard no longer blocks the modal, and failed checks return to the same task instead of freezing the course.
 - Project version: v2.0.16.
 
@@ -714,7 +800,7 @@ function initLocalization(){
   document.documentElement.lang=currentLanguage();
   updateBootLoadingText();
   if(isEnglish()){
-    document.title='PC Builder — v2.0.17';
+    document.title='PC Builder — v2.1.10';
     const observer=new MutationObserver((records)=>{for(const record of records){if(record.type==='characterData'){if(shouldSkipLocalizationNode(record.target))continue;const t=translateRuText(record.target.nodeValue);if(t!==record.target.nodeValue)record.target.nodeValue=t;} else record.addedNodes.forEach(node=>{if(shouldSkipLocalizationNode(node))return;if(node.nodeType===Node.TEXT_NODE){const t=translateRuText(node.nodeValue);if(t!==node.nodeValue)node.nodeValue=t;}else if(node.nodeType===Node.ELEMENT_NODE)localizeNode(node);});}});
     observer.observe(document.body,{childList:true,subtree:true,characterData:true});
     window.__pcBuilderI18nObserver=observer;
@@ -724,7 +810,96 @@ function initLocalization(){
 }
 initLocalization();
 
-const UPDATE_LOG = `v2.0.17 — ИДЕАЛЬНАЯ СОВМЕСТИМОСТЬ И СИНХРОНИЗАЦИЯ СТАРТОВЫХ ДЕТАЛЕЙ
+const UPDATE_LOG = `
+v2.1.10 — ЗАДЕРЖКА ВВОДА В МИНИ-ИГРАХ И БАЛАНС НАГРАД
+
+- В мини-играх задержка кликов и игровых нажатий теперь зависит от FPS: около 2 секунд при 10 FPS и 20 мс при 100 FPS и выше. Задержка пересчитывается с текущим FPS, включая выбранный апскейлер.
+- Стрелки и пробел больше не прокручивают страницу во время мини-игры. Ввод текста остаётся отзывчивым, а отправка ответа получает игровую задержку.
+- Добавлены индивидуальные множители наград: Матеша ×2, Котокбасик ×1,5, Печатная машинка ×3, Порядок ×1,5, Саймон ×3, Уклонение ×2, Змейка ×3, Лабиринт ×1,5, Пинг-понг ×5, Breakout ×3, Flappy ×2,5, Неоновая трасса ×2,5, Asteroids ×2,5, Target Storm ×1,5, Тетрис ×4, Ритм ×2, Pixel Runner ×5 и Space Shooter ×3. У остальных мини-игр награды сохранены.
+- Переделан Target Storm: цель перемещается в разных направлениях, периодически меняет курс и отскакивает от границ игрового поля, а не колеблется почти на месте.
+
+v2.1.9 — БАЛАНС ЦЕН ВИДЕОКАРТ И ПРОВЕРКА ГРАФИКИ ДЛЯ FSR
+
+- Базовые цены всех видеокарт GeForce RTX 50-й серии увеличены на 50%.
+- Колебания цены видеокарт теперь используют общий рыночный множитель для категории: разница между моделями сохраняется, а случайные колебания больше не уравнивают цены разных поколений. Для старых сохранений рынок один раз пересоздаётся по новой версии ценообразования.
+- Исправлена доступность FSR: технология доступна при наличии дискретной видеокарты ИЛИ рабочей встроенной графики процессора. Она блокируется только при отсутствии обоих графических устройств. Дискретная видеокарта работает и с процессором без iGPU.
+- Пересмотрены базовые цены всех 32 видеокарт Radeon RX с учётом игровых классов производительности между поколениями. RX 9070 зафиксирована на $9 200, RX 7900 XTX сохранена на $8 200; старые рыночные цены обновляются один раз через версию ценообразования.
+
+v2.1.8 — АПСКЕЙЛИНГ В МИНИ-ИГРАХ, ПОИСК ДЕТАЛЕЙ И НОВЫЕ ВИДЕОКАРТЫ
+
+- В меню информации добавлены отдельные вкладки FSR, DLSS и XeSS с описанием технологий и их режимов.
+- В Practice добавлен быстрый поиск комплектующих с подсказками, установкой выбранной детали в сборку и зелёным уведомлением на 5 секунд.
+- В лёгком, сложном и хардкорном режимах добавлены переключатели FSR, DLSS и XeSS справа от баланса. Доступность зависит от установленного процессора и видеокарты; во время мини-игры настройки блокируются.
+- В мини-играх апскейлинг повышает расчётный FPS и размывает только игровые элементы. Чем производительнее пресет, тем заметнее размытие; интерфейс, счётчики и кнопки остаются чёткими.
+- Для мини-игр без собственной плашки FPS добавлен общий показатель.
+- Стартовая материнская плата сложного режима заменена на HP 2B28 (Nutmeg-P), с платформой BGA1170 и DDR3 под Pentium J2900.
+- Каталог расширен видеокартами GeForce RTX 5050–5090, а также Radeon RX от RX 550 до RX 9070 XT.
+
+v2.1.7 — МОДЕЛЬ FPS С УЧЁТОМ СЛАБОГО ЗВЕНА
+
+- Линейное усреднение влияния CPU/GPU заменено взвешенной моделью слабого звена. Мощный процессор больше не маскирует слишком слабую видеокарту в графически тяжёлых играх и наоборот.
+- Пересмотрены опорные значения FPS для связки Ryzen 5 5600 + GTX 1660 Super по библиотеке Практики с использованием доступных оценок этой же пары.
+- Cyberpunk 2077 оставлен около 39 FPS в 1080p High Native; Starfield откалиброван примерно на 20 FPS. Для игр без прямых сопоставимых тестов значения остаются оценками.
+
+v2.1.6 — ТОЧНЕЕ FPS И ВСТРОЕННАЯ ГРАФИКА
+
+- Добавлен расчёт FPS по встроенной графике процессора, если дискретная видеокарта не выбрана. Если у CPU нет и встроенной графики, показывается красное значение <10 и пояснение, что ПК не сможет выводить изображение.
+- Убраны искусственные минимальные коэффициенты CPU/GPU, завышавшие результаты на очень слабых системах.
+- FSR, DLSS и XeSS теперь имеют разные коэффициенты по технологии и режиму; прирост зависит от нагрузки на GPU и разрешения.
+- Перекалиброваны Starfield (около 20–21 FPS) и Cyberpunk 2077 (около 39 FPS) в 1080p High Native для Ryzen 5 5600 + GTX 1660 Super; диапазон отображения сужен до ±5%.
+
+v2.1.5 — МОДЕЛЬ FPS И НАСТРОЙКИ ИГР
+
+- Перекалиброван расчёт FPS: опорная сборка теперь Ryzen 5 5600 + GeForce GTX 1660 Super, а характеристики компонентов больше не трактуются как прямые проценты от идеального железа.
+- Добавлены выбор разрешения по конкретной игре (720p, 1080p, 1440p/2K и 2160p/4K, если вариант доступен) и мгновенный пересчёт FPS.
+- Добавлены игровые режимы FSR, DLSS для RTX и XeSS для Intel Arc там, где соответствующая игра их поддерживает. Все апскейлеры по умолчанию выключены; одновременно можно выбрать только один.
+- Результат ниже 10 FPS теперь показывается красным текстом «<10».
+
+v2.1.4 — ЭКЗАМЕН ЛАЙТА ОТ 100 МОЩНОСТИ И КАРТОЧКИ ИГР
+
+- Порог открытия экзамена в Лайт-режиме снижен с 250 до 100 мощности ПК. Требование полной совместимости сборки сохранено.
+- Цели и подсказки обучающего курса Лайта синхронизированы с новым требованием 100+ мощности.
+- Обычный результат FPS в Практике заменён полноэкранным окном с обложкой, годом выпуска, жанром, платформами, описанием и расчётным диапазоном FPS.
+- Добавлена загрузка изображений из локальной папки im/. Поддерживаются JPG, JPEG, PNG и WebP; имя файла совпадает с ID игры из базы Practice.
+- Добавлены описания и годы выпуска для всех 28 игр из базы Практики.
+
+v2.1.3 — СВЯЗИ В ДЕРЕВЕ И БОЛЬШЕ ОТКРЫТЫХ ВЕТОК
+
+- Добавлены полноценные соединительные линии от узла производителя/категории к веткам серий. На мобильных устройствах используется вертикальная линия-основа с ответвлениями к сериям.
+- Ограничение на две одновременно раскрытые ветки внутри одного раздела полностью снято. Теперь можно раскрыть любое количество серий.
+- В узких колонках кнопка установки сокращается до «Уст.», чтобы не выходить за границы карточки. Полное название доступно в подсказке и для средств доступности.
+
+v2.1.2 — ДОРАБОТКА РЕЖИМА «ПРАКТИКА»
+
+- Нижняя панель сборки теперь находится в обычном потоке страницы в самом низу и больше не приклеивается к экрану при прокрутке.
+- Несколько веток комплектующих можно держать раскрытыми одновременно. Если в ветке три и более серий, одновременно остаются открыты две колонки деталей; при открытии следующей самая давно открытая заменяется новой.
+- Если в ветке одна серия, карточки деталей показываются в три колонки; если две — каждая серия показывает две колонки. Для больших деревьев используется сменяемый просмотр двух открытых колонок.
+- Последняя область, с которой взаимодействовал игрок, выделяется жёлтой рамкой.
+- Над строкой поиска игр и программ появились динамические подсказки: максимум шесть наиболее подходящих вариантов. Нажатие на вариант сразу открывает его результат FPS или производительности.
+
+v2.1.1 — ПРАКТИКА: ВЕТКИ И ДИАПАЗОН FPS
+
+- Списки комплектующих теперь раскрываются непосредственно под выбранной серией, а следующие ветки производителей сдвигаются ниже.
+- В FPS-каталог добавлены Apex Legends, Minecraft, Roblox, Counter-Strike 2, VALORANT, Overwatch 2, Dark Souls, Elden Ring, GTA IV/V/VI, Red Dead Redemption 1/2 и другие игры.
+- FPS теперь показывается диапазоном, например 77–94 FPS; при оценке выше 144 FPS отображается 144+.
+- GTA VI присутствует в поиске, но FPS для ПК не рассчитывается: игра вышла на консолях, а версия и требования для ПК не объявлены.
+- Добавлены русские и английские варианты написания названий игр.
+
+v2.1.0 — ПРАКТИКА
+
+- Добавлен новый режим «Практика» слева от Лайт-режима.
+- В Практике добавлено визуальное рабочее пространство с ветками производителей и серий комплектующих.
+- Вверху доступны категории деталей, а из серий можно выбрать конкретную деталь и установить её в учебную сборку.
+- Внизу отображаются мощность ПК, совместимость и реальная стоимость выбранных каталоговых комплектующих.
+- Добавлен поиск игр и программ с оценкой FPS для поддерживаемых игр в 1080p High.
+- Практика работает как отдельная песочница и не изменяет текущее прохождение.
+
+v2.0.17 — FIX MOBILE LIGHT COACH SCROLL
+- Adjusted mobile Light training coach positioning so it stays above low controls such as the catalog button instead of covering them.
+- На мобильных обучающую карточку Лайта можно перетаскивать за верхнюю ручку. После установки позиции она сохраняется и не перемещается из-за прокрутки.
+
+v2.0.17 — ИДЕАЛЬНАЯ СОВМЕСТИМОСТЬ И СИНХРОНИЗАЦИЯ СТАРТОВЫХ ДЕТАЛЕЙ
+- На мобильных коуч обучения больше не перекрывает нижние элементы управления: при необходимости он встаёт выше цели.
 
 - Исправлен английский текст проблемы про слишком простой блок питания: заголовок и описание теперь полностью на английском.
 - Критерий «Идеальная совместимость» в экзамене переработан: теперь он оценивает не сам факт работоспособности ПК, а то, насколько хорошо CPU, GPU, RAM, материнская плата и остальные детали подобраны по классу производительности и общему уровню системы.
@@ -739,9 +914,9 @@ const UPDATE_LOG = `v2.0.17 — ИДЕАЛЬНАЯ СОВМЕСТИМОСТЬ И
 v2.0.16 — ПОЛНОЕ ОБУЧЕНИЕ ЛАЙТ-РЕЖИМА И ПУТЬ К ЭКЗАМЕНУ
 
 - Пошаговый курс Лайта больше не заканчивается после базового знакомства с деталями. Теперь он доводит игрока до рабочего ПК и требований экзамена.
-- Добавлена динамическая цель 250+ мощности: игрок сам выбирает апгрейды, а обучение не заставляет запоминать один конкретный набор деталей.
+- Добавлена динамическая цель 100+ мощности: игрок сам выбирает апгрейды, а обучение не заставляет запоминать один конкретный набор деталей.
 - В Лайте появилась отдельная кнопка «🛠 Полная проверка». Она запускает полную проверку совместимости и становится финальной практической точкой перед экзаменом.
-- Курс считается завершённым только после достижения 250+ мощности и успешной полной проверки совместимости.
+- Курс считается завершённым только после достижения 100+ мощности и успешной полной проверки совместимости.
 - Стартовая RAM Лайт-режима теперь использует непосредственно каталоговую деталь «8 GB DDR3», поэтому стартовая память полностью синхронизирована с каталогом.
 - Исправлен английский текст кнопки перехода к Лайту: теперь отображается «Go to Light».
 - Успешная сдача экзамена по-прежнему сохраняет доступ отдельным флагом, поэтому Хардкор и «Проблема» остаются открыты после закрытия или сброса Лайт-прохождения.
@@ -919,7 +1094,7 @@ v1.17.3 — РАЗБОР ОШИБОК, СТАРТОВОЕ ОБУЧЕНИЕ И Л
 
 v1.17.2 — ЭКЗАМЕН ОТ 250 МОЩНОСТИ, МНОЖИТЕЛЬ КЛИКА И ЛАЙТ-МЕНЮ
 
-- Порог появления кнопки «Экзамен» снижен с 400 до 250 мощности. Сборка при этом всё равно должна быть полностью совместимой.
+- Порог появления кнопки «Экзамен» снижен с 400 до 100 мощности. Сборка при этом всё равно должна быть полностью совместимой.
 - Запуск экзамена также проверяет новый порог в 250 мощности.
 - В Лайт-режиме базовая выплата за один клик составляет $10 при множителе ПК ×1.00. Множитель ПК напрямую увеличивает выплату за клик.
 - Кнопка кликера показывает текущую сумму выплаты, рассчитанную по множителю ПК.
@@ -1110,9 +1285,10 @@ function renderInfoModal() {
   const list = $('infoCategoryList');
   const content = $('infoCategoryContent');
   if (!list || !content) return;
-  list.innerHTML = PART_INFO.map((item) => `<button class="info-part-tab ${infoCategory === item.category ? 'active' : ''}" data-info-category="${item.category}">${item.icon} ${item.title}</button>`).join('');
+  const infoText = value => isEnglish() && typeof translateRuText === 'function' ? translateRuText(value) : value;
+  list.innerHTML = PART_INFO.map((item) => `<button class="info-part-tab ${infoCategory === item.category ? 'active' : ''}" data-info-category="${item.category}">${item.icon} ${infoText(item.title)}</button>`).join('');
   const item = PART_INFO.find((entry) => entry.category === infoCategory) || PART_INFO[0];
-  content.innerHTML = `<div class="info-part-head"><span class="info-part-icon">${item.icon}</span><div><h3>${item.title}</h3><p>${item.text}</p></div></div><div class="info-details">${item.details.map((detail) => `<div class="info-detail">${detail}</div>`).join('')}</div>`;
+  content.innerHTML = `<div class="info-part-head"><span class="info-part-icon">${item.icon}</span><div><h3>${infoText(item.title)}</h3><p>${infoText(item.text)}</p></div></div><div class="info-details">${item.details.map((detail) => `<div class="info-detail">${infoText(detail)}</div>`).join('')}</div>`;
   list.querySelectorAll('[data-info-category]').forEach((btn) => btn.addEventListener('click', () => { infoCategory = btn.dataset.infoCategory; renderInfoModal(); }));
 }
 
@@ -1639,8 +1815,8 @@ function scheduleLightCoachHide(ms=lightCoachRemainingMs){clearLightCoachTimer()
 function bindLightCoachHover(){const coach=$('lightCoach');if(!coach||coach.dataset.hoverBound==='1')return;coach.dataset.hoverBound='1';coach.addEventListener('mouseenter',()=>{lightCoachHovering=true;if(lightCoachTimer){const elapsed=performance.now()-lightCoachHideStartedAt;lightCoachRemainingMs=Math.max(0,lightCoachRemainingMs-elapsed);clearTimeout(lightCoachTimer);lightCoachTimer=null;}});coach.addEventListener('mouseleave',()=>{lightCoachHovering=false;scheduleLightCoachHide();});}
 function lightCoachEvent(kind,title,text,duration=12000,force=false){if((!isLightMode()||(!firstVisitTrainingActive&&!lightTrainingActive))&&kind!=='finish')return;if(!force&&performance.now()<lightCoachCooldownUntil)return;const coach=$('lightCoach');if(!coach)return;bindLightCoachHover();const kindEl=$('lightCoachKind'),titleEl=$('lightCoachTitle'),textEl=$('lightCoachText');if(kindEl)kindEl.textContent=kind==='praise'?'✅ Хорошо':kind==='mistake'?'⚠ Подсказка':'🎓 Обучение';if(titleEl)titleEl.textContent=title;if(textEl)textEl.textContent=text;coach.classList.remove('show');requestAnimationFrame(()=>coach.classList.add('show'));scheduleLightCoachHide(duration);lightCoachCooldownUntil=performance.now()+Math.min(duration,6500);}
 function lightComponentExplanation(item){if(!item)return '';const texts={CPU:'CPU — центральный процессор. Он выполняет команды и расчёты программ; в игре его мощность заметно влияет на общий уровень ПК.',GPU:'GPU — видеокарта. Она отвечает за большую часть графической работы и особенно важна для игр; отдельная видеокарта обычно даёт намного больше графической производительности, чем встроенная.',RAM:'RAM — оперативная память. Она временно хранит данные, которыми программа пользуется прямо сейчас. Её объём определяет, сколько данных система может держать в работе одновременно, а поколение DDR должно совпадать с поддержкой материнской платы.',Storage:'Накопитель хранит Windows, программы и файлы даже после выключения компьютера. HDD обычно медленнее SSD, а NVMe SSD подключается через PCIe и может быть значительно быстрее.',PSU:'PSU — блок питания. Он не делает ПК быстрее сам по себе, а обеспечивает компоненты электричеством; главное требование — достаточная мощность для всей системы, особенно для видеокарты.',Motherboard:'Материнская плата соединяет все компоненты. Её сокет определяет совместимые процессоры, поддержка памяти — подходящий тип RAM, а чипсет и количество слотов влияют на будущие апгрейды.',Cooling:'Охлаждение отводит тепло от процессора. Если кулер рассчитан хуже, чем требует CPU, система получает проблему совместимости даже тогда, когда остальные детали подходят друг другу.',Case:'Корпус физически размещает комплектующие и влияет на удобство и вентиляцию. В игре он не заменяет ни питание, ни охлаждение, но хороший корпус помогает системе нормально размещаться и охлаждаться.'};return texts[item.category]||'';}
-function renderLightExamButton(){const btn=$('examBtn');if(!btn)return;const available=isLightMode();btn.classList.toggle('hidden',!available);const compatible=available&&checkCompatibility().length===0;const unlocked=compatible&&currentPower()>=250&&!examState;btn.classList.toggle('ready',unlocked);btn.disabled=!unlocked;if(unlocked&&!btn.dataset.announced){btn.dataset.announced='1';if(firstVisitTrainingActive||lightTrainingActive)lightCoachEvent('exam','Экзамен доступен.','Мощность уже 250+ и сборка сейчас рабочая. Перед экзаменом рекомендую ещё раз посмотреть на баланс деталей: очень дорогая видеокарта рядом со слишком слабым процессором или крошечный накопитель могут испортить часть результата.',12000,true);}}
-function openExamConfirm(){if(!isLightMode()||currentPower()<250||checkCompatibility().length)return;const modal=$('examModal'),content=$('examContent'),actions=$('examStartActions'),next=$('examNextWrap');if(!modal||!content||!actions||!next)return;examState={stage:'confirm',components:EXAM_CATEGORIES.map(c=>installedItem(c)),criteria:[],total:0,passed:false};content.innerHTML=`<div class="exam-intro"><h3>Действительно начать экзамен?</h3><div class="exam-warning"><b>Внимание:</b> после подтверждения текущая сборка будет зафиксирована для проверки. Изменять детали до окончания экзамена нельзя.</div><p>Система постепенно покажет все восемь компонентов, а затем оценит пять критериев. Каждый критерий даёт от 0 до 20 баллов, максимум — 100.</p></div>`;actions.classList.remove('hidden');next.classList.add('hidden');$('examAnalysisOfferActions')?.classList.add('hidden');modal.classList.remove('hidden');modal.setAttribute('aria-hidden','false');}
+function renderLightExamButton(){const btn=$('examBtn');if(!btn)return;const available=isLightMode();btn.classList.toggle('hidden',!available);const compatible=available&&checkCompatibility().length===0;const unlocked=compatible&&currentPower()>=100&&!examState;btn.classList.toggle('ready',unlocked);btn.disabled=!unlocked;if(unlocked&&!btn.dataset.announced){btn.dataset.announced='1';if(firstVisitTrainingActive||lightTrainingActive)lightCoachEvent('exam','Экзамен доступен.','Мощность уже 100+ и сборка сейчас рабочая. Перед экзаменом рекомендую ещё раз посмотреть на баланс деталей: очень дорогая видеокарта рядом со слишком слабым процессором или крошечный накопитель могут испортить часть результата.',12000,true);}}
+function openExamConfirm(){if(!isLightMode()||currentPower()<100||checkCompatibility().length)return;const modal=$('examModal'),content=$('examContent'),actions=$('examStartActions'),next=$('examNextWrap');if(!modal||!content||!actions||!next)return;examState={stage:'confirm',components:EXAM_CATEGORIES.map(c=>installedItem(c)),criteria:[],total:0,passed:false};content.innerHTML=`<div class="exam-intro"><h3>Действительно начать экзамен?</h3><div class="exam-warning"><b>Внимание:</b> после подтверждения текущая сборка будет зафиксирована для проверки. Изменять детали до окончания экзамена нельзя.</div><p>Система постепенно покажет все восемь компонентов, а затем оценит пять критериев. Каждый критерий даёт от 0 до 20 баллов, максимум — 100.</p></div>`;actions.classList.remove('hidden');next.classList.add('hidden');$('examAnalysisOfferActions')?.classList.add('hidden');modal.classList.remove('hidden');modal.setAttribute('aria-hidden','false');}
 function closeExamModal(){const modal=$('examModal');if(modal){modal.classList.add('hidden');modal.setAttribute('aria-hidden','true');} $('examStartActions')?.classList.add('hidden'); $('examNextWrap')?.classList.add('hidden'); $('examAnalysisOfferActions')?.classList.add('hidden'); examState=null;}
 function positionExamUi(){}
 function examRandomLabel(category,step=0){const items=SHOP.filter(i=>!i.starter&&!i.legacy&&i.category===category);return items.length?items[step%items.length].name:'Определение компонента…';}
@@ -1922,8 +2098,15 @@ function buildExamErrorReport(){
     errors.push(examErrorText('⚖️ Перекос между CPU и GPU',`${stronger.name} — ${strongerTier} компонент, и к нему претензий нет. Но ${weaker.name} — ${weakerTier} уровень. В такой связке более сильная деталь не сможет полностью раскрыть свой потенциал, потому что более слабая часть будет ограничивать систему. Для экзамена лучше подбирать CPU и GPU примерно одного класса.`));
   }
   if(psu){
-    if(psu.series==='Basic') errors.push(examErrorText('🔌 Слишком простой блок питания',`${psu.name} относится к стандартной серии без сертификата 80+. Для сборки такого уровня это заметное слабое место: мощность блока сама по себе ещё не делает его хорошим выбором. В более серьёзной конфигурации стоит смотреть хотя бы на 80+ Bronze, а для действительно мощной системы — на более высокий класс.`));
-    else if(psu.series==='80+ Bronze' && Math.max(cpuN,gpuN)>=0.70) errors.push(examErrorText('🔌 Блок питания слабее уровня всей сборки',`${psu.name} — 80+ Bronze. Сам по себе Bronze не означает несовместимость, но для системы с компонентами топ-класса это выглядит как экономия не в том месте и снижает оценку за баланс и качество комплектации. Для такой сборки логичнее смотреть в сторону более высокого класса БП.`));
+    if(psu.series==='Basic') {
+      const title=isEnglish()?'🔌 Power Supply Too Basic':'🔌 Слишком простой блок питания';
+      const text=isEnglish()?`${psu.name} belongs to the standard series without an 80+ efficiency certification. For a build at this level, that is a noticeable weak point: PSU wattage alone does not make it a good choice. For a more serious configuration, consider at least an 80+ Bronze unit, while truly powerful systems should use a higher-tier certified PSU.`:`${psu.name} относится к стандартной серии без сертификата 80+. Для сборки такого уровня это заметное слабое место: мощность блока сама по себе ещё не делает его хорошим выбором. В более серьёзной конфигурации стоит смотреть хотя бы на 80+ Bronze, а для действительно мощной системы — на более высокий класс.`;
+      errors.push(examErrorText(title,text));
+    } else if(psu.series==='80+ Bronze' && Math.max(cpuN,gpuN)>=0.70) {
+      const title=isEnglish()?'🔌 Power Supply Below the Build\'s Overall Level':'🔌 Блок питания слабее уровня всей сборки';
+      const text=isEnglish()?`${psu.name} — 80+ Bronze. Bronze by itself does not mean incompatibility, but for a system with top-tier components it looks like a compromise in the wrong place and lowers the score for balance and overall component quality. For a build like this, a higher-class PSU would make more sense.`:`${psu.name} — 80+ Bronze. Сам по себе Bronze не означает несовместимость, но для системы с компонентами топ-класса это выглядит как экономия не в том месте и снижает оценку за баланс и качество комплектации. Для такой сборки логичнее смотреть в сторону более высокого класса БП.`;
+      errors.push(examErrorText(title,text));
+    }
   }
   if(ram){const gb=ramCapacityGb(ram);if(gb<16) errors.push(examErrorText('🧠 Мало оперативной памяти',`Установлено ${gb} ГБ (${ram.name}). Для сборки с мощностью ${Math.round(currentPower())} это уже ограниченный запас. Увеличение объёма RAM даст системе больше пространства для программ и будущих задач.`));}
   if(storage){const gb=storageCapacityGb(storage);if(storageType(storage)==='HDD'&&gb<=500) errors.push(examErrorText('💾 Слабый накопитель для этой сборки',`${storage.name} — медленный/небольшой накопитель относительно остальной системы. Когда CPU и GPU заметно мощнее, такой накопитель становится дисбалансом: часть бюджета вложена в производительность, а хранение и загрузка остаются на начальном уровне.`));}
@@ -1952,8 +2135,11 @@ function showExamAnalysisModal(){
   const total=examState.total, failed=total<60;
   const errors=buildExamErrorReport();
   examState.analysisErrors=errors;
-  content.innerHTML=`<div class="exam-analysis-head"><strong>${failed?'❌ Экзамен провален — разбор ошибок обязателен':'🔎 Разбор твоей сборки'}</strong><span>Результат: ${total}/100</span></div><p class="exam-analysis-sub">Ниже перечислены конкретные замечания по этой сборке. Названия деталей взяты прямо из твоего текущего ПК.</p><div class="exam-analysis-list">${errors.map((e,i)=>`<article class="exam-analysis-item"><div class="exam-analysis-index">${i+1}</div><div><h3>${e.title}</h3><p>${e.text}</p></div></article>`).join('')}</div>`;
-  ok.textContent=failed?'Понятно, вернуться к сборке':'Хорошо, закончить обучение';
+  const analysisTitle=failed?(isEnglish()?'❌ Exam failed — Error Review is required':'❌ Экзамен провален — разбор ошибок обязателен'):(isEnglish()?'🔎 Build Review':'🔎 Разбор твоей сборки');
+  const analysisSub=isEnglish()?'Below are the specific issues found in this build. Component names are taken directly from your current PC.':'Ниже перечислены конкретные замечания по этой сборке. Названия деталей взяты прямо из твоего текущего ПК.';
+  const analysisErrorsHtml=errors.map((e,i)=>{ const title=isEnglish()?translateRuText(e.title):e.title; const text=isEnglish()?translateRuText(e.text):e.text; return `<article class="exam-analysis-item"><div class="exam-analysis-index">${i+1}</div><div><h3>${title}</h3><p>${text}</p></div></article>`; }).join('');
+  content.innerHTML=`<div class="exam-analysis-head"><strong>${analysisTitle}</strong><span>${isEnglish()?'Result':'Результат'}: ${total}/100</span></div><p class="exam-analysis-sub">${analysisSub}</p><div class="exam-analysis-list">${analysisErrorsHtml}</div>`;
+  ok.textContent=failed?(isEnglish()?'Got it, return to the build':'Понятно, вернуться к сборке'):(isEnglish()?'Okay, finish the tutorial':'Хорошо, закончить обучение');
   modal.classList.remove('hidden');modal.setAttribute('aria-hidden','false');
 }
 function closeExamAnalysis(){
@@ -2127,8 +2313,8 @@ const KNOWLEDGE_LIGHT_GUIDED_COURSES = {
       { action: 'purchase', itemId: 'cpu-pentium-g6400', selector: '[data-buy="cpu-pentium-g6400"]', title: {ru:'Задание: купи CPU',en:'Task: buy a CPU'}, text: {ru:'Купи Intel Pentium Gold G6400. Не гонимся за дорогим названием — сейчас нам важен сам процесс.',en:'Buy the Intel Pentium Gold G6400. We are not chasing an expensive name here — the process is what matters.'}, resultTitle: {ru:'Процессор в инвентаре',en:'Processor is in the inventory'}, resultText: {ru:'Покупка ещё не меняет установленный ПК. Деталь сначала попадает в инвентарь, а потом устанавливается.',en:'Buying a component does not change the installed PC yet. It first goes into the inventory and is then installed.'} },
       { action: 'install', itemId: 'cpu-pentium-g6400', selector: '[data-install="cpu-pentium-g6400"]', title: {ru:'Задание: установи CPU',en:'Task: install the CPU'}, text: {ru:'Нажми «Установить». После этого процессор станет частью твоей сборки.',en:'Click “Install”. The processor will then become part of your build.'}, resultTitle: {ru:'CPU установлен',en:'CPU installed'}, resultText: {ru:'Теперь процессор действительно работает в составе ПК. Запомни разницу: купить — получить деталь, установить — сделать её частью сборки.',en:'Now the processor is actually part of the PC. Remember the difference: buy means obtaining a part; install means making it part of the build.'} },
       { action: 'replacement', value: 'GPU', selector: '[data-part-category="GPU"]', title: {ru:'Задание: познакомься с GPU',en:'Task: meet the GPU'}, text: {ru:'Нажми на GPU в «Мой ПК». GPU — это видеокарта. CPU может заниматься графикой, но GPU специально сделан для того, чтобы быстро рисовать кадры.',en:'Click the GPU in “My PC”. GPU is the graphics card. A CPU can handle graphics too, but the GPU is specifically built to render frames quickly.'}, resultTitle: {ru:'CPU и GPU работают вместе',en:'CPU and GPU work together'}, resultText: {ru:'Представь поле с летающими шариками. CPU решает, куда они должны лететь, а GPU быстро рисует их движение. Без хорошего GPU картинка может дёргаться, а без CPU некому подготовить команды для сцены.',en:'Imagine a field with flying balls. The CPU decides where they should go, while the GPU quickly draws their movement. Without a good GPU the picture can stutter, and without a CPU there is no one to prepare the scene commands.'} },
-      { action: 'reach-power', minPower: 250, selector: '#power', title: {ru:'Задание: собери рабочий ПК',en:'Task: build a working PC'}, text: {ru:'Теперь начинается твоя первая настоящая сборка. Улучшай детали как считаешь нужным и доведи мощность ПК минимум до 250. Не обязательно повторять чью-то конфигурацию — важно самому выбирать подходящие детали и смотреть на результат.',en:'Now your first real build begins. Upgrade the components however you think is appropriate and bring PC power to at least 250. You do not need to copy a fixed configuration — the goal is to choose suitable parts yourself and watch the result.'}, resultTitle: {ru:'Требование по мощности выполнено',en:'The power requirement is met'}, resultText: {ru:'250+ мощности есть. Но одной цифры недостаточно: перед экзаменом нужно убедиться, что все основные компоненты совместимы.',en:'You reached 250+ PC power. But the number alone is not enough: before the exam, make sure the main components are compatible.'} },
-      { action: 'complete-check', selector: '#lightCompleteCheckBtn', title: {ru:'Задание: выполни полную проверку',en:'Task: run the complete check'}, text: {ru:'Нажми «Полная проверка». Сайт проверит всю сборку целиком. Если найдётся ошибка, исправь её и снова запусти проверку.',en:'Click “Complete Check”. The site will check the whole build. If it finds an issue, fix it and run the check again.'}, resultTitle: {ru:'Рабочий ПК подтверждён',en:'Working PC confirmed'}, resultText: {ru:'Мощность 250+ достигнута, а проверка совместимости пройдена. Кнопка экзамена теперь доступна — следующий шаг уже зависит от твоих знаний.',en:'The build has 250+ power and passed the compatibility check. The exam button is now available — the next step depends on your knowledge.'} }
+      { action: 'reach-power', minPower: 100, selector: '#power', title: {ru:'Задание: собери рабочий ПК',en:'Task: build a working PC'}, text: {ru:'Теперь начинается твоя первая настоящая сборка. Улучшай детали как считаешь нужным и доведи мощность ПК минимум до 100. Не обязательно повторять чью-то конфигурацию — важно самому выбирать подходящие детали и смотреть на результат.',en:'Now your first real build begins. Upgrade the components however you think is appropriate and bring PC power to at least 100. You do not need to copy a fixed configuration — the goal is to choose suitable parts yourself and watch the result.'}, resultTitle: {ru:'Требование по мощности выполнено',en:'The power requirement is met'}, resultText: {ru:'100+ мощности есть. Но одной цифры недостаточно: перед экзаменом нужно убедиться, что все основные компоненты совместимы.',en:'You reached 100+ PC power. But the number alone is not enough: before the exam, make sure the main components are compatible.'} },
+      { action: 'complete-check', selector: '#lightCompleteCheckBtn', title: {ru:'Задание: выполни полную проверку',en:'Task: run the complete check'}, text: {ru:'Нажми «Полная проверка». Сайт проверит всю сборку целиком. Если найдётся ошибка, исправь её и снова запусти проверку.',en:'Click “Complete Check”. The site will check the whole build. If it finds an issue, fix it and run the check again.'}, resultTitle: {ru:'Рабочий ПК подтверждён',en:'Working PC confirmed'}, resultText: {ru:'Мощность 100+ достигнута, а проверка совместимости пройдена. Кнопка экзамена теперь доступна — следующий шаг уже зависит от твоих знаний.',en:'The build has 100+ power and passed the compatibility check. The exam button is now available — the next step depends on your knowledge.'} }
     ]
   },
   2: {
@@ -2142,8 +2328,8 @@ const KNOWLEDGE_LIGHT_GUIDED_COURSES = {
       { action: 'purchase', itemId: 'gpu-gtx-1050', selector: '[data-buy="gpu-gtx-1050"]', title: {ru:'Задание: купи GTX 1050',en:'Task: buy the GTX 1050'}, text: {ru:'Купи GTX 1050 и посмотри, как игра показывает покупку отдельно от установки.',en:'Buy the GTX 1050 and notice how the game separates buying from installing.'}, resultTitle: {ru:'Карта куплена',en:'Graphics card purchased'}, resultText: {ru:'Она лежит в инвентаре. Пока ты её не установишь, текущий ПК не изменится.',en:'It is in your inventory. The current PC does not change until you install it.'} },
       { action: 'install', itemId: 'gpu-gtx-1050', selector: '[data-install="gpu-gtx-1050"]', title: {ru:'Задание: установи GTX 1050',en:'Task: install the GTX 1050'}, text: {ru:'Установи карту и посмотри на новую мощность ПК.',en:'Install the card and look at the new PC power.'}, resultTitle: {ru:'Мощность изменилась',en:'Power changed'}, resultText: {ru:'Вот зачем мы смотрим на результат после каждого действия: одна деталь реально меняет поведение всей сборки.',en:'This is why we look at the result after every action: one component can really change the behavior of the whole build.'} },
       { action: 'replacement', value: 'CPU', selector: '[data-part-category="CPU"]', title: {ru:'Задание: проверь CPU',en:'Task: check the CPU'}, text: {ru:'Нажми на CPU в «Мой ПК». CPU готовит задачи, GPU рисует кадры. Они нужны друг другу.',en:'Click the CPU in “My PC”. The CPU prepares tasks and the GPU renders frames. They depend on each other.'}, resultTitle: {ru:'Понимаем баланс',en:'Understanding balance'}, resultText: {ru:'Если CPU слабый, он не успевает давать GPU новые задачи. Если слабый GPU — он не успевает быстро рисовать то, что подготовил CPU.',en:'If the CPU is weak, it cannot keep feeding new tasks to the GPU. If the GPU is weak, it cannot quickly render what the CPU prepared.'} }
-      ,{ action: 'reach-power', minPower: 250, selector: '#power', title: {ru:'Задание: доведи сборку до требования экзамена',en:'Task: reach the exam power requirement'}, text: {ru:'Теперь самостоятельно улучшай сборку и доведи мощность минимум до 250. Выбирай реальные комплектующие из каталога, сравнивай их и не забывай проверять совместимость.',en:'Now improve the build yourself and bring PC power to at least 250. Choose real components from the catalog, compare them, and keep checking compatibility.'}, resultTitle: {ru:'250+ мощности достигнуто',en:'250+ power reached'}, resultText: {ru:'Требование по мощности выполнено. Осталась финальная полная проверка.',en:'The power requirement is met. One final complete check remains.'} },
-      { action: 'complete-check', selector: '#lightCompleteCheckBtn', title: {ru:'Задание: выполни полную проверку',en:'Task: run the complete check'}, text: {ru:'Нажми «Полная проверка». Если сайт найдёт конфликт, исправь сборку и повтори проверку.',en:'Click “Complete Check”. If the site finds a conflict, fix the build and run the check again.'}, resultTitle: {ru:'Рабочая сборка готова к экзамену',en:'The working build is ready for the exam'}, resultText: {ru:'Мощность 250+ и совместимость в порядке. Теперь можно переходить к экзамену.',en:'The build has 250+ power and passes the compatibility check. You can now move on to the exam.'} }
+      ,{ action: 'reach-power', minPower: 100, selector: '#power', title: {ru:'Задание: доведи сборку до требования экзамена',en:'Task: reach the exam power requirement'}, text: {ru:'Теперь самостоятельно улучшай сборку и доведи мощность минимум до 100. Выбирай реальные комплектующие из каталога, сравнивай их и не забывай проверять совместимость.',en:'Now improve the build yourself and bring PC power to at least 100. Choose real components from the catalog, compare them, and keep checking compatibility.'}, resultTitle: {ru:'100+ мощности достигнуто',en:'100+ power reached'}, resultText: {ru:'Требование по мощности выполнено. Осталась финальная полная проверка.',en:'The power requirement is met. One final complete check remains.'} },
+      { action: 'complete-check', selector: '#lightCompleteCheckBtn', title: {ru:'Задание: выполни полную проверку',en:'Task: run the complete check'}, text: {ru:'Нажми «Полная проверка». Если сайт найдёт конфликт, исправь сборку и повтори проверку.',en:'Click “Complete Check”. If the site finds a conflict, fix the build and run the check again.'}, resultTitle: {ru:'Рабочая сборка готова к экзамену',en:'The working build is ready for the exam'}, resultText: {ru:'Мощность 250+ и совместимость в порядке. Теперь можно переходить к экзамену.',en:'The build has 100+ power and passes the compatibility check. You can now move on to the exam.'} }
 
     ]
   },
@@ -2159,8 +2345,8 @@ const KNOWLEDGE_LIGHT_GUIDED_COURSES = {
       { action: 'select-category', value: 'RAM', selector: '.catalog-tab[data-cat="RAM"]', title: {ru:'Задание: выбери правильную RAM',en:'Task: choose the correct RAM'}, text: {ru:'Вернись к RAM и выбери правильное поколение — DDR4.',en:'Return to RAM and choose the correct generation — DDR4.'}, resultTitle: {ru:'Правильный тип найден',en:'Correct type found'}, resultText: {ru:'Совместимость начинается с простой проверки: подходит ли тип детали конкретной платформе.',en:'Compatibility starts with a simple check: does this component type fit this platform?'} },
       { action: 'purchase', itemId: 'ram-ddr4-8', selector: '[data-buy="ram-ddr4-8"]', title: {ru:'Задание: купи DDR4',en:'Task: buy DDR4'}, text: {ru:'Купи 8 GB DDR4. Теперь берём уже подходящий вариант.',en:'Buy 8 GB DDR4. Now we are choosing a compatible option.'}, resultTitle: {ru:'Правильная память куплена',en:'Correct memory purchased'}, resultText: {ru:'Осталось заменить неправильную деталь правильной.',en:'Now we only need to replace the wrong component with the correct one.'} },
       { action: 'install', itemId: 'ram-ddr4-8', selector: '[data-install="ram-ddr4-8"]', title: {ru:'Задание: исправь сборку',en:'Task: fix the build'}, text: {ru:'Установи DDR4 и посмотри, как изменится результат проверки.',en:'Install the DDR4 and see how the compatibility result changes.'}, resultTitle: {ru:'Сборка исправлена',en:'Build fixed'}, resultText: {ru:'Готово. Ты не просто услышал правило про DDR4 — ты сам увидел ошибку, её причину и исправление.',en:'Done. You did not just hear a DDR4 rule — you saw the mistake, its cause, and the fix yourself.'} }
-      ,{ action: 'reach-power', minPower: 250, selector: '#power', title: {ru:'Задание: собери итоговую конфигурацию',en:'Task: finish the build'}, text: {ru:'Теперь сам доведи рабочую конфигурацию минимум до 250 мощности. Следи не только за числом, но и за тем, чтобы выбранные компоненты оставались совместимыми.',en:'Now bring the working configuration to at least 250 power yourself. Watch the number, but also make sure the selected components remain compatible.'}, resultTitle: {ru:'Требование экзамена выполнено',en:'Exam requirement reached'}, resultText: {ru:'250+ мощности достигнуто. Осталась финальная проверка всей системы.',en:'You reached 250+ power. Only the final system check remains.'} },
-      { action: 'complete-check', selector: '#lightCompleteCheckBtn', title: {ru:'Задание: сделай полную проверку',en:'Task: perform the complete check'}, text: {ru:'Нажми «Полная проверка». Это последний практический шаг курса перед экзаменом.',en:'Click “Complete Check”. This is the final practical step before the exam.'}, resultTitle: {ru:'Практическая часть завершена',en:'Practical training complete'}, resultText: {ru:'Сборка достигла 250+ мощности и прошла полную проверку. Теперь ты готов проверить себя на экзамене.',en:'The build reached 250+ power and passed the complete check. You are now ready to test yourself with the exam.'} }
+      ,{ action: 'reach-power', minPower: 100, selector: '#power', title: {ru:'Задание: собери итоговую конфигурацию',en:'Task: finish the build'}, text: {ru:'Теперь сам доведи рабочую конфигурацию минимум до 100 мощности. Следи не только за числом, но и за тем, чтобы выбранные компоненты оставались совместимыми.',en:'Now bring the working configuration to at least 100 power yourself. Watch the number, but also make sure the selected components remain compatible.'}, resultTitle: {ru:'Требование экзамена выполнено',en:'Exam requirement reached'}, resultText: {ru:'100+ мощности достигнуто. Осталась финальная проверка всей системы.',en:'You reached 100+ power. Only the final system check remains.'} },
+      { action: 'complete-check', selector: '#lightCompleteCheckBtn', title: {ru:'Задание: сделай полную проверку',en:'Task: perform the complete check'}, text: {ru:'Нажми «Полная проверка». Это последний практический шаг курса перед экзаменом.',en:'Click “Complete Check”. This is the final practical step before the exam.'}, resultTitle: {ru:'Практическая часть завершена',en:'Practical training complete'}, resultText: {ru:'Сборка достигла 100+ мощности и прошла полную проверку. Теперь ты готов проверить себя на экзамене.',en:'The build reached 100+ power and passed the complete check. You are now ready to test yourself with the exam.'} }
 
     ]
   }
@@ -2216,8 +2402,15 @@ function scrollGuidedTargetIntoView() {
   const target = guidedLightTarget();
   if (!target) return;
   try { target.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'nearest' }); } catch { target.scrollIntoView(); }
-  setTimeout(positionGuidedLightTarget, 220);
+  setTimeout(() => {
+    positionGuidedLightTarget();
+  }, 220);
 }
+function positionLightCoachAroundMobileTarget() {
+  // Intentionally empty. The Light Coach must never move automatically after scrolling
+  // or when the tutorial updates. Its position is controlled only by the player drag.
+}
+
 function setLightCoachText(kind, title, text) {
   const kindEl = $('lightCoachKind'), titleEl = $('lightCoachTitle'), textEl = $('lightCoachText');
   if (kindEl) kindEl.textContent = kind;
@@ -2225,11 +2418,106 @@ function setLightCoachText(kind, title, text) {
   if (textEl) textEl.textContent = text;
   const coach = $('lightCoach');
   if (coach) {
+    bindLightCoachDrag();
     coach.classList.add('guided');
     coach.classList.remove('show');
-    requestAnimationFrame(() => coach.classList.add('show'));
+    requestAnimationFrame(() => {
+      coach.classList.add('show');
+      });
   }
 }
+let lightCoachDragBound = false;
+let lightCoachDragging = false;
+let lightCoachDragPointerId = null;
+let lightCoachDragStartX = 0;
+let lightCoachDragStartY = 0;
+let lightCoachDragOriginLeft = 0;
+let lightCoachDragOriginTop = 0;
+
+function clampLightCoachPosition(left, top) {
+  const coach = $('lightCoach');
+  if (!coach) return { left, top };
+  const margin = 8;
+  const maxLeft = Math.max(margin, window.innerWidth - coach.offsetWidth - margin);
+  const maxTop = Math.max(margin, window.innerHeight - coach.offsetHeight - margin);
+  return {
+    left: Math.max(margin, Math.min(maxLeft, left)),
+    top: Math.max(margin, Math.min(maxTop, top))
+  };
+}
+
+function bindLightCoachDrag() {
+  const coach = $('lightCoach');
+  const handle = $('lightCoachDragHandle');
+  if (!coach || !handle || lightCoachDragBound) return;
+  lightCoachDragBound = true;
+
+  handle.addEventListener('pointerdown', (event) => {
+    if (event.button !== undefined && event.button !== 0 && event.pointerType !== 'touch' && event.pointerType !== 'pen') return;
+    event.preventDefault();
+    event.stopPropagation();
+
+    const rect = coach.getBoundingClientRect();
+    lightCoachDragPointerId = event.pointerId;
+    lightCoachDragStartX = event.clientX;
+    lightCoachDragStartY = event.clientY;
+    lightCoachDragOriginLeft = rect.left;
+    lightCoachDragOriginTop = rect.top;
+    lightCoachDragging = true;
+    coach.dataset.userPositioned = '1';
+
+    coach.classList.add('dragging');
+    coach.style.setProperty('left', `${rect.left}px`, 'important');
+    coach.style.setProperty('top', `${rect.top}px`, 'important');
+    coach.style.setProperty('right', 'auto', 'important');
+    coach.style.setProperty('bottom', 'auto', 'important');
+    coach.style.setProperty('transform', 'none', 'important');
+
+    try { handle.setPointerCapture(event.pointerId); } catch {}
+  });
+
+  handle.addEventListener('pointermove', (event) => {
+    if (!lightCoachDragging || event.pointerId !== lightCoachDragPointerId) return;
+    event.preventDefault();
+
+    const next = clampLightCoachPosition(
+      lightCoachDragOriginLeft + (event.clientX - lightCoachDragStartX),
+      lightCoachDragOriginTop + (event.clientY - lightCoachDragStartY)
+    );
+    coach.style.setProperty('left', `${next.left}px`, 'important');
+    coach.style.setProperty('top', `${next.top}px`, 'important');
+  });
+
+  const endDrag = (event) => {
+    if (!lightCoachDragging) return;
+    if (event?.pointerId != null && event.pointerId !== lightCoachDragPointerId) return;
+    lightCoachDragging = false;
+    lightCoachDragPointerId = null;
+    coach.classList.remove('dragging');
+  };
+
+  handle.addEventListener('pointerup', endDrag);
+  handle.addEventListener('pointercancel', endDrag);
+  handle.addEventListener('lostpointercapture', endDrag);
+}
+
+function clearLightCoachDragPosition() {
+  const coach = $('lightCoach');
+  if (!coach) return;
+  coach.classList.remove('dragging');
+  delete coach.dataset.userPositioned;
+  coach.style.removeProperty('left');
+  coach.style.removeProperty('top');
+  coach.style.removeProperty('right');
+  coach.style.removeProperty('bottom');
+  coach.style.removeProperty('width');
+  coach.style.removeProperty('transform');
+}
+
+function setLightCatalogOverlayState(open) {
+  document.body.classList.toggle('light-catalog-open', !!open);
+}
+
 function guidedLightCloseOverlaysForTarget(target) {
   const shopModal = $('shopModal');
   if (shopModal && !shopModal.classList.contains('hidden') && !(target && shopModal.contains(target))) closeShop();
@@ -2262,7 +2550,7 @@ function showGuidedLightTask(animate = true) {
   if (!task || !course) return;
   const freeBuildTask = task.action === 'reach-power';
   const target = guidedLightTarget(task);
-  // The 250+ power step is deliberately an unrestricted build phase.
+  // The 100+ power step is deliberately an unrestricted build phase.
   // Do not spotlight the power number, darken the page, or close the catalog/shop here.
   if (!freeBuildTask) guidedLightCloseOverlaysForTarget(target);
   setLightCoachText(isEnglish() ? '🎯 Task' : '🎯 Задание', guidedLightLocalize(task.title), guidedLightLocalize(task.text));
@@ -2285,7 +2573,7 @@ function showGuidedLightResult(task) {
 function guidedLightGoalProgress(task){
   if(!task || task.action!=='reach-power') return;
   const current=Math.round(currentPower());
-  const need=Number(task.minPower)||250;
+  const need=Number(task.minPower)||100;
   const remaining=Math.max(0,need-current);
   setLightCoachText(isEnglish()?'🎯 Build goal':'🎯 Цель сборки', guidedLightLocalize(task.title), isEnglish()?`Current power: ${current}. Reach ${need}+ PC power by choosing and installing upgrades. ${remaining?`${remaining} more power needed.`:'The requirement is met.'}`:`Сейчас мощности: ${current}. Доведи её до ${need}+, выбирая и устанавливая подходящие улучшения. ${remaining?`Осталось: ${remaining}.`:'Требование уже выполнено.'}`);
   const progress=$('lightTrainingProgress');
@@ -2304,11 +2592,11 @@ function runLightCompleteCheck(){
   clearGuidedLightTarget();
   try {
     const issues=checkCompatibility();
-    if(power>=250 && issues.length===0 && guidedLightActive() && guidedLightCurrentTask()?.action==='complete-check') lightCompleteCheckPending=true;
+    if(power>=100 && issues.length===0 && guidedLightActive() && guidedLightCurrentTask()?.action==='complete-check') lightCompleteCheckPending=true;
     openDiagnostic(issues);
     renderLightExamButton();
-    if(power<250 && guidedLightActive()){
-      setLightCoachText(isEnglish()?'🎯 Build goal':'🎯 Цель сборки', isEnglish()?'Build a working PC':'Собери рабочий ПК', isEnglish()?`The complete check is available, but the exam also requires at least 250 PC power. Current power: ${power}.`:`Полная проверка доступна, но для экзамена нужна мощность минимум 250. Сейчас: ${power}.`);
+    if(power<100 && guidedLightActive()){
+      setLightCoachText(isEnglish()?'🎯 Build goal':'🎯 Цель сборки', isEnglish()?'Build a working PC':'Собери рабочий ПК', isEnglish()?`The complete check is available, but the exam also requires at least 100 PC power. Current power: ${power}.`:`Полная проверка доступна, но для экзамена нужна мощность минимум 100. Сейчас: ${power}.`);
     }
   } catch(error) {
     console.error('[Light Training] Complete Check failed:', error);
@@ -2419,6 +2707,8 @@ function lightGuideClickGuard(event) {
   const raw = event.target;
   const diagnostic = $('diagnosticModal');
   if (diagnostic && !diagnostic.classList.contains('hidden') && raw instanceof Element && raw.closest('#diagnosticModal')) return;
+  const shopModal = $('shopModal');
+  if (shopModal && !shopModal.classList.contains('hidden') && raw instanceof Element && raw.closest('#shopModal')) return;
   const target = guidedLightTarget();
   if (!target) return;
   const task = guidedLightCurrentTask();
@@ -2457,7 +2747,7 @@ function lightCoachAfterAction(action,item){
     return;
   }
   const issues=checkCompatibility();
-  if(issues.length){const first=issues[0];let detail=first.detail;if(first.title.includes('CPU')&&first.title.includes('материн'))detail+=` Сокет — это физический разъём процессора: если платформы разные, такой CPU и плата вместе работать не смогут.`;else if(first.title.includes('RAM'))detail+=` У оперативной памяти тоже есть поколение, например DDR4 или DDR5. Оно должно соответствовать тому, что поддерживает материнская плата.`;else if(first.title.includes('БП'))detail+=` Блок питания должен иметь достаточную мощность для видеокарты и остальной системы; число ватт в названии БП — доступный запас питания.`;else if(first.title.includes('Охлаждение'))detail+=` Охлаждение должно успевать отводить тепло от процессора, иначе система не сможет работать в заданном режиме.`;lightCoachEvent('mistake',`Нашлась проблема: ${first.title}.`,`${detail} Это не штраф. Лайт-режим специально позволяет ошибаться без последствий, чтобы ты понял причинно-следственную связь. Исправь одну из конфликтующих деталей и снова проверь сборку.`,16000,true);}else{const power=currentPower();const actionText=action==='purchase'?`Ты добавил ${item?.name||'новую деталь'} в инвентарь. Покупка сама по себе ещё не меняет установленную сборку: после покупки деталь нужно установить.`:action==='install'?`Ты установил ${item?.name||'новую деталь'}. Теперь она участвует в расчёте мощности и проверках совместимости. ${lightComponentExplanation(item)}`:'Система проверена после твоего действия.';lightCoachEvent('praise',power>=250?'Сборка работает и уже достаточно мощная.':'Сборка работает.',`${actionText} Все основные компоненты сейчас совместимы. Текущая мощность — ${power}. Не гонись только за самым большим числом: дальше тебе нужно научиться смотреть на баланс, разумную стоимость и возможность будущего апгрейда.`,13000,true);}renderLightExamButton();
+  if(issues.length){const first=issues[0];let detail=first.detail;if(first.title.includes('CPU')&&first.title.includes('материн'))detail+=` Сокет — это физический разъём процессора: если платформы разные, такой CPU и плата вместе работать не смогут.`;else if(first.title.includes('RAM'))detail+=` У оперативной памяти тоже есть поколение, например DDR4 или DDR5. Оно должно соответствовать тому, что поддерживает материнская плата.`;else if(first.title.includes('БП'))detail+=` Блок питания должен иметь достаточную мощность для видеокарты и остальной системы; число ватт в названии БП — доступный запас питания.`;else if(first.title.includes('Охлаждение'))detail+=` Охлаждение должно успевать отводить тепло от процессора, иначе система не сможет работать в заданном режиме.`;lightCoachEvent('mistake',`Нашлась проблема: ${first.title}.`,`${detail} Это не штраф. Лайт-режим специально позволяет ошибаться без последствий, чтобы ты понял причинно-следственную связь. Исправь одну из конфликтующих деталей и снова проверь сборку.`,16000,true);}else{const power=currentPower();const actionText=action==='purchase'?`Ты добавил ${item?.name||'новую деталь'} в инвентарь. Покупка сама по себе ещё не меняет установленную сборку: после покупки деталь нужно установить.`:action==='install'?`Ты установил ${item?.name||'новую деталь'}. Теперь она участвует в расчёте мощности и проверках совместимости. ${lightComponentExplanation(item)}`:'Система проверена после твоего действия.';lightCoachEvent('praise',power>=100?'Сборка работает и уже достаточно мощная.':'Сборка работает.',`${actionText} Все основные компоненты сейчас совместимы. Текущая мощность — ${power}. Не гонись только за самым большим числом: дальше тебе нужно научиться смотреть на баланс, разумную стоимость и возможность будущего апгрейда.`,13000,true);}renderLightExamButton();
 }
 function startKnowledgeLightCourse(level){
   start('light');
@@ -2468,6 +2758,7 @@ function startKnowledgeLightCourse(level){
   lightGuideStep=0;
   lightGuideBusy=false;
   lightCompleteCheckPending=false;
+  clearLightCoachDragPosition();
   save();
   render();
   setTimeout(()=>showKnowledgeLightLesson('enter'),320);
@@ -2475,7 +2766,9 @@ function startKnowledgeLightCourse(level){
 
 // The guided engine only owns the first three knowledge levels.
 function positionLightGuideHandlers(){
-  if (guidedLightActive()) positionGuidedLightTarget();
+  if (guidedLightActive()) {
+    positionGuidedLightTarget();
+  }
 }
 if (!document.documentElement.dataset.lightGuideGuardBound) {
   document.documentElement.dataset.lightGuideGuardBound = '1';
