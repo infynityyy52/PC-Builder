@@ -185,6 +185,15 @@ function renderShopWindow() {
   renderCatalog();
   updateShopRefreshTimer();
 }
+function psuGlowClass(item) {
+  if (!item || item.category !== 'PSU') return '';
+  const cert = String(item.psuCertificate || item.series || item.name || '').toLowerCase();
+  if (/bronze/.test(cert)) return 'psu-glow-bronze';
+  if (/silver/.test(cert)) return 'psu-glow-silver';
+  if (/gold/.test(cert)) return 'psu-glow-gold';
+  return 'psu-glow-standard';
+}
+
 function manufacturerMarkup(item) {
   if (!item) return '';
   if (item.category === 'CPU' || item.category === 'GPU') {
@@ -212,31 +221,42 @@ function renderReplacement() {
   const installedId = state.installed?.[category];
   const installedSource = installedSourceFor(category);
   const body = entries.length
-    ? `<div class="catalog-title">Купленные детали этого типа. Источник указан рядом с производителем.</div><div class="shop-items-grid">${entries.map(({ item, source }) => {
-      const installed = item.id === installedId && source === installedSource;
-      const broken = isSourceItemBroken(item, source);
-      const info = brokenInfoFor(item, source);
+    ? `<div class="catalog-title">Купленные детали этого типа. Для RAM показывается количество физических планок.</div><div class="shop-items-grid">${entries.map(({ item, source, quantity = 1 }) => {
+      const isRam = item.category === 'RAM';
+      const ramInstalled = isRam ? ramInstalledCount(item.id) : 0;
+      const ramFree = isRam ? ramAvailableCount(item.id) : 0;
+      const installed = isRam ? ramInstalled > 0 : (item.id === installedId && source === installedSource);
+      const broken = !isRam && isSourceItemBroken(item, source);
+      const info = !isRam ? brokenInfoFor(item, source) : null;
       const brokenText = broken ? `<span class="price-change up">ПОВРЕЖДЕНО ${info.damage}%</span>` : '';
       const starterBlocked = source === 'catalog' && isStarterProtected(item);
       const sourceMarkup = `<span class="inventory-source ${source === 'black' ? 'inventory-source-black' : 'inventory-source-catalog'}">${sourceLabel(source)}</span>`;
+      const ramMarkup = isRam ? `<span class="ram-stock-meta">Планок всего: ×${quantity} · установлено: ${ramInstalled} · свободно: ${ramFree}</span>` : '';
       const sellButton = starterBlocked
         ? `<button class="small shop-buy danger" disabled>Продажа запрещена</button>`
-        : `<button class="small shop-buy danger" data-sell="${item.id}" data-sell-source="${source}">Продать за $${formatMoney(salePriceFor(item.id, source))}</button>`;
+        : (isRam && ramFree <= 0
+          ? `<button class="small shop-buy danger" disabled>Все планки установлены</button>`
+          : `<button class="small shop-buy danger" data-sell="${item.id}" data-sell-source="${source}">Продать 1 за $${formatMoney(salePriceFor(item.id, source))}</button>`);
+      const discardButton = `<button class="small shop-buy danger discard-item-button" data-discard="${item.id}" data-discard-source="${source}">🗑 Выбросить</button>`;
       let buttonHtml;
       if (broken) {
-        buttonHtml = `<div class="shop-actions"><button class="small shop-buy" data-repair="${item.id}" data-repair-source="${source}">Починить за $${formatMoney(repairCost(item, source))}</button>${sellButton}</div>`;
+        buttonHtml = `<div class="shop-actions"><button class="small shop-buy" data-repair="${item.id}" data-repair-source="${source}">Починить за $${formatMoney(repairCost(item, source))}</button>${discardButton}</div>`;
       } else {
-        const installButton = installed ? `<button class="small shop-buy" disabled>Установлено</button>` : `<button class="small shop-buy" data-install="${item.id}" data-install-source="${source}">Установить</button>`;
+        const installButton = isRam
+          ? `<button class="small shop-buy" data-install="${item.id}" data-install-source="${source}">${ramInstalled ? 'Настроить слоты RAM' : 'Установить'}</button>`
+          : (installed ? `<button class="small shop-buy" disabled>Установлено</button>` : `<button class="small shop-buy" data-install="${item.id}" data-install-source="${source}">Установить</button>`);
         buttonHtml = `<div class="shop-actions">${installButton}${sellButton}</div>`;
       }
-      return `<div class="shop-item ${installed ? 'installed-item' : ''} ${broken ? 'broken-item' : ''}"><div><div class="item-name">${item.name}</div><div class="item-desc">${item.desc}</div><div class="price-line"><span class="base-price">Производительность: +${item.performance}</span>${manufacturerMarkup(item)}${sourceMarkup}${installed && !broken ? '<span class="price-change down">УСТАНОВЛЕНО</span>' : ''}${brokenText}</div></div>${buttonHtml}</div>`;
+      return `<div class="shop-item ${installed ? 'installed-item' : ''} ${broken ? 'broken-item' : ''} ${psuGlowClass(item)}"><div><div class="item-name">${item.name}</div><div class="item-desc">${item.desc}</div><div class="price-line"><span class="base-price">Производительность: +${item.performance}</span>${manufacturerMarkup(item)}${sourceMarkup}${ramMarkup}${installed && !broken ? '<span class="price-change down">УСТАНОВЛЕНО</span>' : ''}${brokenText}</div></div>${buttonHtml}</div>`;
     }).join('')}</div>`
-    : `<div class="empty-catalog">У тебя пока нет купленных деталей этого типа.</div>`;
+    : (category === 'RAM' ? `<div class="empty-catalog ram-empty-inventory"><p>Свободных планок в инвентаре пока нет.</p><button type="button" class="primary" id="openEmptyRamSlotsBtn">Открыть слоты RAM</button></div>` : `<div class="empty-catalog">У тебя пока нет купленных деталей этого типа.</div>`);
   $('shopItems').innerHTML = `<div class="catalog-breadcrumb"><button class="small" id="backToCatalog">← В каталог</button><b>${CATEGORY_LABELS[category]}</b></div>${body}`;
   $('backToCatalog').onclick = openCatalog;
+  $('openEmptyRamSlotsBtn')?.addEventListener('click', () => openRamInstallModal());
   document.querySelectorAll('[data-install]').forEach((btn) => { btn.onclick = () => installItem(btn.dataset.install, btn.dataset.installSource || 'catalog'); });
   document.querySelectorAll('[data-repair]').forEach((btn) => { btn.onclick = () => openRepairConfirm(btn.dataset.repair, btn.dataset.repairSource || 'catalog'); });
   document.querySelectorAll('[data-sell]').forEach((btn) => { btn.onclick = () => sellItem(btn.dataset.sell, btn.dataset.sellSource || 'catalog'); });
+  document.querySelectorAll('[data-discard]').forEach((btn) => { btn.onclick = () => openDiscardConfirm(btn.dataset.discard, btn.dataset.discardSource || 'catalog'); });
 }
 function sortByPower(items) {
   return [...items].sort((a, b) => {
@@ -305,7 +325,9 @@ function renderCatalog() {
   wrap.querySelectorAll('[data-catalog-back]').forEach((btn) => btn.addEventListener('click', () => { if (btn.dataset.catalogBack === 'group') catalog.group = null; if (btn.dataset.catalogBack === 'series') catalog.series = null; save(); renderCatalog(); }));
   wrap.querySelectorAll('[data-buy]').forEach((btn) => btn.addEventListener('click', () => black ? buyBlackMarket(btn.dataset.buy) : buy(btn.dataset.buy)));
   wrap.querySelectorAll('[data-install]').forEach((btn) => btn.addEventListener('click', () => installItem(btn.dataset.install, black ? 'black' : 'catalog')));
+  wrap.querySelectorAll('[data-repair]').forEach((btn) => btn.addEventListener('click', () => openRepairConfirm(btn.dataset.repair, btn.dataset.repairSource || (black ? 'black' : 'catalog'))));
   wrap.querySelectorAll('[data-sell]').forEach((btn) => btn.addEventListener('click', () => sellItem(btn.dataset.sell, btn.dataset.sellSource || (black ? 'black' : 'catalog'))));
+  wrap.querySelectorAll('[data-discard]').forEach((btn) => btn.addEventListener('click', () => openDiscardConfirm(btn.dataset.discard, btn.dataset.discardSource || (black ? 'black' : 'catalog'))));
   wrap.querySelectorAll('[data-extra-buy]').forEach((btn) => btn.addEventListener('click', () => openExtraCouponPurchaseModal(btn.dataset.extraBuy)));
 }
 
@@ -331,10 +353,13 @@ function renderShopItems(items, preserveOrder = false) {
     const ownedVariant = hardcorePsu ? hardcorePsuOwnedVariant(watts) : null;
     const installedVariant = hardcorePsu ? hardcorePsuInstalledVariant(watts) : null;
     const displayItem = ownedVariant || installedVariant || item;
-    const normalOwned = hardcorePsu ? !!ownedVariant : !!state.owned?.[item.id];
-    const blackOwned = !!state.blackMarketOwned?.[item.id];
-    const bought = black ? blackOwned : normalOwned;
-    const installed = hardcorePsu ? !!installedVariant : (state.installed?.[item.category] === item.id && installedSourceFor(item.category) === (black ? 'black' : 'catalog'));
+    const isRamKit = item.category === 'RAM';
+    const normalOwned = isRamKit ? false : (hardcorePsu ? !!ownedVariant : !!state.owned?.[item.id]);
+    const blackOwned = isRamKit ? false : !!state.blackMarketOwned?.[item.id];
+    const bought = isRamKit ? false : (black ? blackOwned : normalOwned);
+    const installed = isRamKit
+      ? (state.installedRamModules || []).includes(item.id)
+      : (hardcorePsu ? !!installedVariant : (state.installed?.[item.category] === item.id && installedSourceFor(item.category) === (black ? 'black' : 'catalog')));
     const marketItem = black ? blackMarketEntry(item.id) : (isLightMode() ? { available: true, price: item.basePrice, change: 0 } : state.market.items[item.id]);
     const unavailable = isLightMode() ? false : !marketItem?.available;
     const range = hardcorePsu ? hardcorePsuPriceRange(watts) : null;
@@ -354,9 +379,15 @@ function renderShopItems(items, preserveOrder = false) {
     if (bought) {
       const actionId = hardcorePsu ? (ownedVariant?.id || item.id) : item.id;
       const sellSource = black ? 'black' : 'catalog';
-      const installButton = installed ? `<button class="small shop-buy" disabled>Установлено</button>` : `<button class="small shop-buy" data-install="${actionId}">Установить</button>`;
-      const sellPrice = salePriceFor(actionId, sellSource);
-      buttonHtml = `<div class="shop-actions">${installButton}<button class="small shop-buy danger" data-sell="${actionId}" data-sell-source="${sellSource}">Продать за $${formatMoney(sellPrice)}</button></div>`;
+      const actionItem = itemById(actionId) || displayItem;
+      const brokenOwned = !!(actionItem && isSourceItemBroken(actionItem, sellSource));
+      if (brokenOwned) {
+        buttonHtml = `<div class="shop-actions"><button class="small shop-buy" data-repair="${actionId}" data-repair-source="${sellSource}">Починить за $${formatMoney(repairCost(actionItem, sellSource))}</button><button class="small shop-buy danger discard-item-button" data-discard="${actionId}" data-discard-source="${sellSource}">🗑 Выбросить</button></div>`;
+      } else {
+        const installButton = installed ? `<button class="small shop-buy" disabled>Установлено</button>` : `<button class="small shop-buy" data-install="${actionId}">Установить</button>`;
+        const sellPrice = salePriceFor(actionId, sellSource);
+        buttonHtml = `<div class="shop-actions">${installButton}<button class="small shop-buy danger" data-sell="${actionId}" data-sell-source="${sellSource}">Продать за $${formatMoney(sellPrice)}</button></div>`;
+      }
     } else if (black) {
       buttonHtml = `<button class="small shop-buy black-market-buy" data-buy="${item.id}" ${unavailable ? 'disabled' : ''}>${unavailable ? 'SOLD OUT' : `$${priceText}`}</button>`;
     } else if (hardcorePsu) {
@@ -369,7 +400,7 @@ function renderShopItems(items, preserveOrder = false) {
     const titleLine = hardcorePsu ? `<div class="item-name">${displayName}</div>` : `<div class="item-name">${displayName}</div>`;
     const descLine = hardcorePsu ? `<div class="item-desc">Блок питания на ${watts} W. Сертификат выбирается после нажатия «Купить».</div>` : `<div class="item-desc">${displayItem.desc}</div>`;
     const baseLine = hardcorePsu ? `<span class="base-price">${watts} W</span>` : `<span class="base-price">${currentLanguage() === 'en' ? 'Base: ' : 'База: '}$${displayItem.basePrice.toLocaleString(currentLanguage() === 'ru' ? 'ru-RU' : 'en-US')}</span>`;
-    return `<div class="shop-item ${unavailable && !bought && !hardcorePsu ? 'sold-out' : ''} compatibility-item-${compatibilityStatus} ${black ? 'black-market-item' : ''} ${hardcorePsu ? 'hardcore-psu-item' : ''}"><div>${titleLine}${descLine}<div class="price-line">${baseLine}<span class="price-change ${changeClass}">${changeText}</span>${certMarkup}${blackBaseMarkup}${performanceMarkup}${compatibilityMarkup}${hardcorePsu ? '' : manufacturerMarkup(displayItem)}</div></div>${buttonHtml}</div>`;
+    return `<div class="shop-item ${unavailable && !bought && !hardcorePsu ? 'sold-out' : ''} compatibility-item-${compatibilityStatus} ${black ? 'black-market-item' : ''} ${hardcorePsu ? 'hardcore-psu-item' : ''} ${psuGlowClass(displayItem)}"><div>${titleLine}${descLine}<div class="price-line">${baseLine}<span class="price-change ${changeClass}">${changeText}</span>${certMarkup}${blackBaseMarkup}${performanceMarkup}${compatibilityMarkup}${hardcorePsu ? '' : manufacturerMarkup(displayItem)}</div></div>${buttonHtml}</div>`;
   }).join('')}</div>`;
 }
 

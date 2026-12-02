@@ -20,10 +20,16 @@ function requestModeStart(mode) {
     openPracticeWorkspace();
     return;
   }
+  if (mode === 'work') {
+    openWorkMode();
+    return;
+  }
   start(mode);
 }
 
 $('diagnosticCloseBtn')?.addEventListener('click', (event) => { event.preventDefault(); closeDiagnostic(); if (typeof onLightDiagnosticClosed === 'function') onLightDiagnosticClosed(); });
+$('ramPurchaseCancelBtn')?.addEventListener('click', closeRamPurchaseModal);
+$('ramInstallDoneBtn')?.addEventListener('click', closeRamInstallModal);
 
 $('tutorialBtn').addEventListener('click', openKnowledgeLevelModal);
 $('tutorialSkipBtn').addEventListener('click', openTutorialSkipConfirm);
@@ -55,6 +61,7 @@ document.querySelectorAll('[data-close-menu-modal]').forEach((el) => el.addEvent
   closeMenuModal(value === 'log' ? 'updateLogModal' : `${value}Modal`);
 }));
 document.addEventListener('keydown', (event) => {
+  if (!$('ramInstallModal')?.classList.contains('hidden') && event.key === 'Escape') { event.preventDefault(); event.stopImmediatePropagation(); return; }
   if (event.key === 'Escape') {
     if (!$('blackMarketPoliceFineModal')?.classList.contains('hidden')) return;
     if (!$('advancedAccessModal')?.classList.contains('hidden')) { closeAdvancedAccessModal(); return; }
@@ -62,6 +69,7 @@ document.addEventListener('keydown', (event) => {
     if (!$('knowledgeLevelModal')?.classList.contains('hidden')) return;
     if (!$('knowledgeTrainingModal')?.classList.contains('hidden')) return;
     if (!$('problemDifficultyModal')?.classList.contains('hidden')) { problemCloseDifficulty(); return; }
+    if (!$('workScreen')?.classList.contains('hidden')) { workLeaveMode(); return; }
     if (!$('practiceScreen')?.classList.contains('hidden')) { closePracticeWorkspace(); showModeScreen(); return; }
     if (!$('problemDetailDrawer')?.classList.contains('open')) { if (!$('problemScreen')?.classList.contains('hidden')) { problemCloseMode(); showModeScreen(); return; } } else { problemCloseDrawer(); return; }
     if (!$('examModal')?.classList.contains('hidden')) return;
@@ -69,7 +77,7 @@ document.addEventListener('keydown', (event) => {
     if (!$('examExitModal')?.classList.contains('hidden')) return;
     if (!$('lightTrainingConfirmModal')?.classList.contains('hidden')) { closeLightTrainingConfirm(); return; }
     if (!$('tutorialSkipConfirmModal')?.classList.contains('hidden')) { closeTutorialSkipConfirm(); return; }
-    closeAllMenuModals(); closeDiagnostic(); closeShop(); pendingResetAfterSave = false; closeSaveModal(); closeResetConfirm(); closeHardcoreConfirm(); closeHardcorePsuCertModal(); closePurchaseCouponModal(); closeCouponReceivedModal(); closeExtraCouponPurchaseModal(); closeSellBlockedModal(); closeBlackMarketPoliceWarning(); closePsuCompensationToast();
+    closeAllMenuModals(); closeDiagnostic(); closeShop(); closeRamPurchaseModal(); pendingResetAfterSave = false; closeSaveModal(); closeResetConfirm(); closeHardcoreConfirm(); closeHardcorePsuCertModal(); closePurchaseCouponModal(); closeCouponReceivedModal(); closeExtraCouponPurchaseModal(); closeSellBlockedModal(); closeBlackMarketPoliceWarning(); closeDiscardConfirm(); closePsuCompensationToast();
   }
 });
 $('languageEnglishBtn')?.addEventListener('click', () => setLanguage('en'));
@@ -143,6 +151,8 @@ $('extraCouponPurchaseBuyBtn').addEventListener('click', () => { if (pendingExtr
 $('extraCouponPurchaseUseBothBtn').addEventListener('click', () => { if (pendingExtraPurchaseItemId) purchaseExtraItem(pendingExtraPurchaseItemId, true); });
 $('extraCouponPurchaseCancelBtn').addEventListener('click', closeExtraCouponPurchaseModal);
 $('sellBlockedOkBtn').addEventListener('click', closeSellBlockedModal);
+$('discardConfirmYesBtn')?.addEventListener('click', confirmDiscardItem);
+$('discardConfirmNoBtn')?.addEventListener('click', closeDiscardConfirm);
 $('blackMarketPoliceCancelBtn')?.addEventListener('click', closeBlackMarketPoliceWarning);
 $('blackMarketPoliceSellBtn')?.addEventListener('click', confirmBlackMarketPoliceSale);
 $('blackMarketPolicePayBtn')?.addEventListener('click', payBlackMarketPoliceFine);
@@ -183,7 +193,7 @@ if (previous && MODE_CONFIG[previous.mode]) {
     migrateState(previous);
   }
 }
-if (state) { ensureRequiredModeStarters(); normalisePsuIds(); if (typeof state.lightClickerCount !== 'number') state.lightClickerCount = 0; if (typeof state.lightTrainingEnabled !== 'boolean') state.lightTrainingEnabled = false; if (!state.knowledgeLightTraining || typeof state.knowledgeLightTraining !== 'object') state.knowledgeLightTraining = null; if (isLightMode()) { lightTrainingActive = state.lightTrainingEnabled === true; if (state.knowledgeLightTraining?.active) lightTrainingActive = true; } if (!state.broken) state.broken = {}; if (!state.blackMarketBroken) state.blackMarketBroken = {}; if (!state.blackMarketOwned) state.blackMarketOwned = {}; if (!state.installedSource) state.installedSource = Object.fromEntries(CATEGORIES.map((category) => [category, 'catalog'])); CATEGORIES.forEach((category) => { state.installedSource[category] = state.installedSource[category] === 'black' ? 'black' : 'catalog'; }); ensureBlackMarket(); if (!state.achievements) state.achievements = {}; if (typeof state.extraCoupon !== 'boolean') state.extraCoupon = !!state.extraCoupon; if (typeof state.superBuy !== 'boolean') state.superBuy = !!state.superBuy; normaliseInstalledForAchievements(); normaliseStarterProtection(); normaliseAfkComponents(); checkAchievements(); updateAchievementMenuButton(); save(); }
+if (state) { ensureRequiredModeStarters(); ensureRamMemoryState(); normalisePsuIds(); if (typeof state.lightClickerCount !== 'number') state.lightClickerCount = 0; if (typeof state.lightTrainingEnabled !== 'boolean') state.lightTrainingEnabled = false; if (!state.knowledgeLightTraining || typeof state.knowledgeLightTraining !== 'object') state.knowledgeLightTraining = null; if (isLightMode()) { lightTrainingActive = state.lightTrainingEnabled === true; if (state.knowledgeLightTraining?.active) lightTrainingActive = true; } if (!state.broken) state.broken = {}; if (!state.blackMarketBroken) state.blackMarketBroken = {}; if (!state.blackMarketOwned) state.blackMarketOwned = {}; if (!state.installedSource) state.installedSource = Object.fromEntries(CATEGORIES.map((category) => [category, 'catalog'])); CATEGORIES.forEach((category) => { state.installedSource[category] = state.installedSource[category] === 'black' ? 'black' : 'catalog'; }); ensureBlackMarket(); if (!state.achievements) state.achievements = {}; if (typeof state.extraCoupon !== 'boolean') state.extraCoupon = !!state.extraCoupon; if (typeof state.superBuy !== 'boolean') state.superBuy = !!state.superBuy; normaliseInstalledForAchievements(); normaliseStarterProtection(); normaliseAfkComponents(); checkAchievements(); updateAchievementMenuButton(); save(); }
 if (state) render(); else showMainMenu();
 updateAchievementMenuButton();
 setInterval(() => {

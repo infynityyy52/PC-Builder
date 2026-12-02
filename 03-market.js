@@ -1,4 +1,4 @@
-const MARKET_PRICING_VERSION = 3;
+const MARKET_PRICING_VERSION = 5;
 const EVENT_REFRESH_MS = 5 * 60 * 1000;
 const EVENT_DURATION_MS = 4 * 60 * 1000 + 30 * 1000;
 
@@ -78,8 +78,19 @@ function applyMarketEvent(marketItems, slot = eventSlot()) {
       SHOP.filter((item) => !item.starter && !item.legacy && item.category === category).forEach((item) => {
         const entry = marketItems[item.id];
         if (!entry) return;
-        entry.price = Math.max(1, Math.round(entry.price * markup / 5) * 5);
-        entry.change = Math.round((markup - 1) * 100);
+        if (category === 'GPU') {
+          const basePrice = Math.max(1, Number(item.basePrice) || 1);
+          // GPU scarcity is independent per model even during a factory event.
+          // Each affected card can only move upward from its own quote, without
+          // collapsing the whole category to one shared percentage.
+          const currentMultiplier = clamp((Number(entry.price) || basePrice) / basePrice, 1.50, 3.00);
+          const finalMultiplier = currentMultiplier + random() * (3.00 - currentMultiplier);
+          entry.price = Math.max(1, Math.round(basePrice * finalMultiplier / 5) * 5);
+          entry.change = Math.round((finalMultiplier - 1) * 100);
+        } else {
+          entry.price = Math.max(1, Math.round(entry.price * markup / 5) * 5);
+          entry.change = Math.round((markup - 1) * 100);
+        }
         entry.stockChance = clamp(entry.stockChance * 0.42, 0.03, 0.88);
         entry.available = random() < entry.stockChance;
         entry.event = 'factory_explosion';
@@ -87,11 +98,10 @@ function applyMarketEvent(marketItems, slot = eventSlot()) {
       });
     });
   } else if (event.id === 'black_friday') {
-    const gpuDiscount = 0.10 + random() * 0.40; // общий дисконт для всей линейки GPU
     Object.entries(marketItems).forEach(([itemId, entry]) => {
       const item = itemById(itemId);
       if (!item) return;
-      const discount = item.category === 'GPU' ? gpuDiscount : 0.10 + random() * 0.40; // -10%..-50% от базы
+      const discount = 0.10 + random() * 0.40; // независимая скидка -10%..-50% для каждого товара
       const basePrice = Number(item.basePrice) || Number(entry.price) || 1;
       entry.price = Math.max(1, Math.round(basePrice * (1 - discount) / 5) * 5);
       entry.change = -Math.round(discount * 100);
@@ -105,10 +115,8 @@ function applyMarketEvent(marketItems, slot = eventSlot()) {
 function createMarket(slot = marketSlot()) {
   const random = seededRandom(hashSeed(`${slot}-pc-market`));
   const items = {};
-  // Keep all GPU prices moving with one market index. This preserves the
-  // deliberate price ladder between GPU generations instead of randomizing
-  // each graphics card independently until their prices collide.
-  const gpuMarketMultiplier = 0.45 + random() * (2.85 - 0.45);
+  // Each GPU gets its own seeded market markup. The percentage is independent
+  // per model and stays in the requested +50%..+200% range from base price.
   SHOP.filter((item) => !item.starter && !item.legacy).forEach((item) => {
     const performanceScarcity = Math.min(1, (Number(item.performance) || 0) / 180);
     const priceScarcity = Math.min(1, (Number(item.basePrice) || 0) / 16500);
@@ -116,7 +124,7 @@ function createMarket(slot = marketSlot()) {
     const stockChance = Math.max(0.08, Math.min(0.96, item.availability * (1 - scarcity * 0.48)));
     const inStock = random() < stockChance;
     const [minMultiplier, maxMultiplier] = item.volatility;
-    const multiplier = item.category === 'GPU' ? gpuMarketMultiplier : minMultiplier + random() * (maxMultiplier - minMultiplier);
+    const multiplier = item.category === 'GPU' ? 1.50 + random() * 1.50 : minMultiplier + random() * (maxMultiplier - minMultiplier);
     const price = Math.max(1, Math.round(item.basePrice * multiplier / 5) * 5);
     items[item.id] = { available: inStock, price, change: Math.round((multiplier - 1) * 100), stockChance, event: null };
   });
@@ -130,9 +138,8 @@ function createBlackMarket(slot = marketSlot()) {
   const random = seededRandom(hashSeed(`${slot}-pc-black-market`));
   const available = random() < 0.25;
   const items = {};
-  const gpuMarkup = -0.20 + random() * 0.40;
   SHOP.filter((item) => !item.starter && !item.legacy).forEach((item) => {
-    const markup = item.category === 'GPU' ? gpuMarkup : -0.20 + random() * 0.40;
+    const markup = -0.20 + random() * 0.40;
     const price = Math.max(1, Math.round((Number(item.basePrice) || 0) * 0.5 * (1 + markup) / 5) * 5);
     const stockChance = 0.90;
     items[item.id] = {

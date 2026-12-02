@@ -114,7 +114,10 @@ function coolingCapacity(item) {
   if (/aio-420/.test(item.id)) return 340;
   return 100;
 }
-function installedItem(category) { return itemById(state?.installed?.[category]); }
+function installedItem(category) {
+  if (category === 'RAM' && state && typeof ensureRamMemoryState === 'function') ensureRamMemoryState();
+  return itemById(state?.installed?.[category]);
+}
 function ownedItemsIn(category) { return SHOP.filter((item) => item.category === category && state?.owned?.[item.id]); }
 function workingOwnedItemsIn(category) { return ownedItemsIn(category).filter((item) => !isItemBroken(item)); }
 function motherboardCompatibilitySummary(item) {
@@ -134,6 +137,8 @@ function checkCompatibility() {
   if (!storage) issues.push({ category: 'Storage', title: 'Нет накопителя', detail: 'Операционной системе неоткуда загружаться.', fixCategory: 'Storage' });
   if (!psu) issues.push({ category: 'PSU', title: 'Нет блока питания', detail: 'Системе нечем получать питание.', fixCategory: 'PSU' });
   if (!isLightMode() && !os) issues.push({ category: 'OS', title: 'Нет операционной системы', detail: 'Для запуска нужен установленный загрузочный образ ОС.', fixCategory: 'OS' });
+  const graphics = graphicsOutputStatus();
+  if (!graphics.available) issues.push({ category: 'GPU', title: 'Нет рабочего графического устройства', detail: graphics.message, fixCategory: 'GPU' });
   const mbSpec = motherboardSpec(mb);
   if (cpu && mb && partPlatform(cpu) && mbSpec?.platform && partPlatform(cpu) !== mbSpec.platform) {
     issues.push({ category: 'CPU', title: 'CPU физически несовместим с материнской платой', detail: `${cpu.name} использует ${partPlatform(cpu)}, а ${mb.name} рассчитана на ${mbSpec.platform}. Процессор в этот сокет не устанавливается.`, fixCategory: 'CPU_OR_MB', preferred: partPlatform(cpu) });
@@ -238,26 +243,30 @@ function openDiagnostic(issues) {
   if (footer) footer.classList.remove('hidden');
   if (!modal || !content) return;
   const mode = state.mode;
+  if (modal) delete modal.dataset.afkBreakdown;
   if (!issues.length) {
     content.innerHTML = `<div class="diagnostic-ok"><div class="diagnostic-count">✅ Проверка пройдена</div><div>Все основные комплектующие совместимы. Запуск разрешён.</div></div>`;
   } else if (mode === 'hardcore') {
     content.innerHTML = `<div class="diagnostic-error diagnostic-hc"><span class="glitch">ОШИБКА ОШИБКА ОШИБКА</span><small>Система не смогла пройти проверку. Причины не раскрываются в хардкорном режиме.</small></div>`;
   } else if (mode === 'hard') {
     const cats = [...new Set(issues.map((issue) => issue.category))].join(', ');
-    content.innerHTML = `<div class="diagnostic-error"><div class="diagnostic-count">❌ Проблем обнаружено: ${issues.length}</div><div>Проблемные разделы: <b>${cats}</b></div></div>`;
+    content.innerHTML = `<div class="diagnostic-error"><div class="diagnostic-count">❌ Проблем обнаружено: ${issues.length}</div><div>Проблемные разделы: <b>${cats}</b></div><div class="diagnostic-list">${issues.map((issue) => `<article class="diagnostic-item"><b>${issue.title}</b><small>${issue.detail}</small></article>`).join('')}</div></div>`;
   } else {
     content.innerHTML = `<div class="diagnostic-error"><div class="diagnostic-count">❌ Проблем обнаружено: ${issues.length}</div><div class="diagnostic-list">${issues.map((issue) => { const rec = recommendationForIssue(issue); return `<article class="diagnostic-item"><b>${issue.title}</b><small>${issue.detail}</small>${rec ? `<div class="diagnostic-recommend">💡 Лучше поставить из инвентаря: ${rec.name}</div>` : `<div class="diagnostic-recommend">💡 Подходящей детали в инвентаре сейчас нет.</div>`}</article>`; }).join('')}</div></div>`;
   }
   modal.classList.remove('hidden'); modal.setAttribute('aria-hidden','false');
 }
-function closeDiagnostic() { const modal = $('diagnosticModal'); if (!modal) return; modal.classList.add('hidden'); const footer = document.querySelector('.diagnostic-footer'); if (footer) footer.classList.remove('hidden'); modal.setAttribute('aria-hidden','true'); const title=$('diagnosticTitle'); if(title) title.textContent='🛠 Проверка ПК'; }
+function closeDiagnostic() { const modal = $('diagnosticModal'); if (!modal) return; modal.classList.add('hidden'); delete modal.dataset.afkBreakdown; const footer = document.querySelector('.diagnostic-footer'); if (footer) footer.classList.remove('hidden'); modal.setAttribute('aria-hidden','true'); const title=$('diagnosticTitle'); if(title) title.textContent='🛠 Проверка ПК'; }
 
 function currentPower() {
-  return activeCategories().reduce((sum, category) => {
+  if (state && typeof ensureRamMemoryState === 'function') ensureRamMemoryState();
+  const componentPower = activeCategories().reduce((sum, category) => {
     const id = state.installed?.[category];
     const item = id ? itemById(id) : null;
     return sum + effectiveItemPerformance(item);
   }, 0);
+  const dualChannelBonus = state && typeof ramDualChannelBonus === 'function' ? ramDualChannelBonus() : 0;
+  return componentPower + dualChannelBonus;
 }
 
 function formatMoney(value) { const locale = typeof currentLanguage === 'function' && currentLanguage() === 'ru' ? 'ru-RU' : 'en-US'; return Number(value).toLocaleString(locale); }

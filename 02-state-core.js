@@ -1,6 +1,9 @@
 const STORAGE_KEY = 'pcBuilder_v06';
 const EARN_TAB_KEY = 'pcBuilder_earn_tab';
 const SAVE_SLOT_PREFIX = 'pcBuilder_save_slot_';
+const SAVE_SLOT_COUNT = 10;
+const SHARED_SAVE_SLOTS_KEY = 'pcBuilder_shared_save_slots_v223';
+let saveSlotContext = 'game';
 const $ = (id) => document.getElementById(id);
 
 let state = null;
@@ -79,6 +82,53 @@ function brokenInfo(item) {
   return brokenInfoFor(item, source);
 }
 function isDiscreteGpu(item) { return !!(item && item.category === 'GPU' && !/integrated|встроенн/i.test(item.name || '')); }
+// A starter label such as "Встроенная графика" is not a physical graphics device.
+// A build can render only with a working discrete GPU or an iGPU actually present in its CPU.
+function graphicsOutputStatus() {
+  const cpu = installedItem('CPU');
+  const gpu = installedItem('GPU');
+  const gpuName = String(gpu?.name || '');
+  // Starter GPUs can be real discrete cards (easy mode) or a placeholder for iGPU (hard modes).
+  // Distinguish them by the actual catalog label rather than rejecting every starter-* id.
+  const isPhysicalDiscreteGpu = !!(gpu && gpu.category === 'GPU' && isDiscreteGpu(gpu));
+  const discreteReady = isPhysicalDiscreteGpu && !isItemBroken(gpu);
+  let integratedScore = null;
+  if (cpu && !isItemBroken(cpu) && typeof practiceIntegratedGraphicsScore === 'function') {
+    integratedScore = practiceIntegratedGraphicsScore(cpu);
+  }
+  const integratedReady = Number.isFinite(Number(integratedScore)) && Number(integratedScore) > 0;
+  if (discreteReady) return { available: true, type: 'discrete', cpu, gpu, message: 'Установлена рабочая дискретная видеокарта.' };
+  if (integratedReady) return { available: true, type: 'integrated', cpu, gpu, message: 'Используется встроенная графика процессора.' };
+  const cpuName = cpu?.name || 'процессор не установлен';
+  const isFModel = /(?:\d|[- ])F$/i.test(cpuName) || /(?:\d|-)f$/i.test(String(cpu?.id || ''));
+  const placeholderMessage = gpu && !isPhysicalDiscreteGpu
+    ? `Слот GPU содержит запись «${gpuName}», но это только обозначение встроенной графики, а не отдельная видеокарта.`
+    : 'Рабочая дискретная видеокарта не установлена.';
+  const cpuMessage = isFModel
+    ? `${cpuName} не имеет встроенной графики (суффикс F).`
+    : (cpu ? `Для ${cpuName} в каталоге не указана работающая встроенная графика.` : 'Без установленного CPU встроенная графика недоступна.');
+  return { available: false, type: 'none', cpu, gpu, message: `${placeholderMessage} ${cpuMessage} Установи рабочую дискретную видеокарту или процессор со встроенной графикой.` };
+}
+function requireGraphicsOutput(activity = 'Заработок') {
+  const graphics = graphicsOutputStatus();
+  if (graphics.available) return true;
+
+  // Route this blocker through the same diagnostic modal used by the rest of
+  // the compatibility system. In Hardcore, openDiagnostic intentionally hides
+  // the cause and displays only the generic error screen.
+  if ($('gameResult')) $('gameResult').textContent = '';
+  const activityLabel = activity === 'Мини-игры'
+    ? 'Мини-игры и заработок недоступны'
+    : `${activity} и заработок недоступны`;
+  const graphicsIssue = {
+    category: 'GPU',
+    title: 'ПК не может выводить изображение',
+    detail: `❌ ${activityLabel}: ПК не может выводить изображение. ${graphics.message}`,
+    fixCategory: 'GPU'
+  };
+  if (typeof openDiagnostic === 'function') openDiagnostic([graphicsIssue]);
+  return false;
+}
 function repairBaseValue(item) {
   if (!item) return 100;
   if (Number(item.basePrice) > 0) return Number(item.basePrice);
@@ -123,9 +173,7 @@ function maybeBreakXeonAfterPayout() {
   if (!chance || Math.random() >= chance) return false;
   const broken = breakInstalledComponent('CPU');
   if (!broken) return false;
-  afkRunning = false;
-  resetAfkTimersOnly();
-  clearAfkTasks();
+  stopAfk();
   render();
   showBreakdownWarning(broken);
   return true;
@@ -133,6 +181,7 @@ function maybeBreakXeonAfterPayout() {
 function afkGpuBonus(item) { if (!item || !isDiscreteGpu(item)) return 0; return Math.min(0.75, 0.15 + (Number(item.performance) || 0) / 220); }
 function afkPayoutInterval() { return afkComponents.Storage ? afkStorageInterval() : 10000; }
 function afkAveragePerSecond() {
+  if (!graphicsOutputStatus().available) return 0;
   const cpu = installedItem('CPU');
   if (!afkComponents.CPU || !cpu || isItemBroken(cpu)) return 0;
   const storage = installedItem('Storage'), gpu = installedItem('GPU');
@@ -146,7 +195,10 @@ function afkAveragePerSecond() {
   if (afkMode === 'overclock') payout *= 5;
   return payout / interval;
 }
-function afkPayoutAmount() { return applyPayoutPenalty(Math.max(1, Math.floor((afkAveragePerSecond() * afkPayoutInterval() / 1000) / 5))); }
+function afkPayoutAmount() {
+  if (!graphicsOutputStatus().available) return 0;
+  return applyPayoutPenalty(Math.max(1, Math.floor((afkAveragePerSecond() * afkPayoutInterval() / 1000) / 5)));
+}
 function couponGiveawayActive() {
   return !!(state?.market?.eventActive && state?.market?.event?.id === 'coupon_giveaway' && eventIsActive());
 }
@@ -223,28 +275,105 @@ function load() {
   } catch { return null; }
 }
 function saveSlotKey(slot) { return `${SAVE_SLOT_PREFIX}${slot}`; }
-function loadSaveSlot(slot) {
+function normalizeSaveRecord(value) {
+  if (!value || typeof value !== 'object') return null;
+  if (value.kind === 'game' && value.snapshot) return value;
+  if (value.kind === 'work' && value.snapshot) return value;
+  // Compatibility with saves created before the unified slots were introduced.
+  if (value.mode && MODE_CONFIG[value.mode]) return { kind: 'game', snapshot: value, savedAt: value.savedAt || null };
+  if (value.state && typeof value.state === 'object' && Number.isFinite(Number(value.state.day))) {
+    return { kind: 'work', snapshot: value.state, savedAt: value.savedAt || null };
+  }
+  if (Number.isFinite(Number(value.day)) && value.clients && value.inventory) {
+    return { kind: 'work', snapshot: value, savedAt: value.savedAt || null };
+  }
+  return null;
+}
+function saveRecordTimestamp(record) {
+  const raw = record?.savedAt || record?.snapshot?.savedAt;
+  if (typeof raw === 'number') return raw;
+  const parsed = Date.parse(raw || '');
+  return Number.isFinite(parsed) ? parsed : 0;
+}
+function ensureSharedSaveSlots() {
   try {
-    const raw = localStorage.getItem(saveSlotKey(slot));
-    return raw ? JSON.parse(raw) : null;
-  } catch { return null; }
+    const existing = JSON.parse(localStorage.getItem(SHARED_SAVE_SLOTS_KEY) || 'null');
+    if (Array.isArray(existing)) return Array.from({ length: SAVE_SLOT_COUNT }, (_, i) => normalizeSaveRecord(existing[i]) || null);
+  } catch {}
+
+  const legacy = [];
+  // Previous game saves occupied individual keys.
+  for (let slot = 1; slot <= 10; slot++) {
+    try {
+      const raw = JSON.parse(localStorage.getItem(saveSlotKey(slot)) || 'null');
+      const record = normalizeSaveRecord(raw);
+      if (record) legacy.push(record);
+    } catch {}
+  }
+  // Work Mode used a separate 10-slot store in v2.2.2. Fold those saves into the same pool.
+  try {
+    const oldWorkSlots = JSON.parse(localStorage.getItem('pcBuilder_work_mode_slots_v222') || 'null');
+    if (Array.isArray(oldWorkSlots)) oldWorkSlots.forEach(slot => {
+      const record = normalizeSaveRecord(slot);
+      if (record) legacy.push(record);
+    });
+  } catch {}
+  // Keep the latest autosaved Work Mode career as a recoverable entry if it was not manually slotted.
+  try {
+    const activeWork = JSON.parse(localStorage.getItem('pcBuilder_work_mode_v222') || 'null');
+    const current = normalizeSaveRecord(activeWork);
+    if (current && !legacy.some(record => record.kind === 'work' && JSON.stringify(record.snapshot) === JSON.stringify(current.snapshot))) legacy.push(current);
+  } catch {}
+
+  legacy.sort((a, b) => saveRecordTimestamp(b) - saveRecordTimestamp(a));
+  const slots = Array.from({ length: SAVE_SLOT_COUNT }, (_, i) => legacy[i] || null);
+  try { localStorage.setItem(SHARED_SAVE_SLOTS_KEY, JSON.stringify(slots)); } catch {}
+  return slots;
+}
+function persistSharedSaveSlots(slots) {
+  try { localStorage.setItem(SHARED_SAVE_SLOTS_KEY, JSON.stringify(slots)); return true; }
+  catch { if (typeof workSetFeedback === 'function' && saveSlotContext === 'work') workSetFeedback('Не удалось сохранить: хранилище браузера заполнено.', 'error'); return false; }
+}
+function loadSaveSlot(slot) {
+  if (!Number.isInteger(Number(slot)) || Number(slot) < 1 || Number(slot) > SAVE_SLOT_COUNT) return null;
+  const slots = ensureSharedSaveSlots();
+  return slots[Number(slot) - 1] || null;
 }
 function saveGameSlot(slot) {
-  if (!state) return false;
-  const existing = loadSaveSlot(slot);
-  if (existing && !window.confirm(currentLanguage() === 'en' ? `Slot ${slot} is already occupied. Overwrite the save?` : `Ячейка ${slot} уже занята. Перезаписать сохранение?`)) return false;
-  checkAchievements();
-  const snapshot = JSON.parse(JSON.stringify({ ...state, savedAt: new Date().toISOString(), saveVersion: GAME_VERSION }));
-  localStorage.setItem(saveSlotKey(slot), JSON.stringify(snapshot));
+  const index = Number(slot) - 1;
+  if (!Number.isInteger(index) || index < 0 || index >= SAVE_SLOT_COUNT) return false;
+  const isWorkSave = saveSlotContext === 'work';
+  if (isWorkSave && !(typeof workState !== 'undefined' && workState)) return false;
+  if (!isWorkSave && !state) return false;
+  const slots = ensureSharedSaveSlots();
+  const existing = slots[index];
+  if (existing && !window.confirm(currentLanguage() === 'en' ? `Slot ${slot} is already occupied. Overwrite it?` : `Ячейка ${slot} уже занята. Перезаписать сохранение?`)) return false;
+
+  let record;
+  if (isWorkSave) {
+    workSave?.();
+    const snapshot = JSON.parse(JSON.stringify(workState));
+    record = { kind: 'work', snapshot, savedAt: new Date().toISOString(), saveVersion: GAME_VERSION };
+  } else {
+    checkAchievements();
+    const snapshot = JSON.parse(JSON.stringify({ ...state, savedAt: new Date().toISOString(), saveVersion: GAME_VERSION }));
+    record = { kind: 'game', snapshot, savedAt: snapshot.savedAt, saveVersion: GAME_VERSION };
+  }
+  slots[index] = record;
+  if (!persistSharedSaveSlots(slots)) return false;
   renderSaveSlots();
-  $('gameResult').textContent = `💾 Игра сохранена в ячейку ${slot}.`;
-  if (pendingResetAfterSave) {
+  if (isWorkSave) {
+    if (typeof workSetFeedback === 'function') workSetFeedback(`Прогресс мастерской сохранён в ячейку ${slot}.`, 'success');
+  } else if ($('gameResult')) {
+    $('gameResult').textContent = `💾 Игра сохранена в ячейку ${slot}.`;
+  }
+  if (pendingResetAfterSave && !isWorkSave) {
     pendingResetAfterSave = false;
     closeSaveModal();
     resetGameNow();
     return true;
   }
-  if (typeof pendingExamExitAfterSave !== 'undefined' && pendingExamExitAfterSave) {
+  if (!isWorkSave && typeof pendingExamExitAfterSave !== 'undefined' && pendingExamExitAfterSave) {
     pendingExamExitAfterSave = false;
     closeSaveModal();
     if (typeof finishExamExitToMenu === 'function') finishExamExitToMenu(true);
@@ -254,12 +383,23 @@ function saveGameSlot(slot) {
 }
 function loadGameSlot(slot) {
   cancelOsInstall();
-  const snapshot = loadSaveSlot(slot);
-  if (!snapshot || !MODE_CONFIG[snapshot.mode]) return;
+  const record = loadSaveSlot(Number(slot));
+  if (!record) return;
   closeGame(); closeShop(); closeDiagnostic(); closeResetConfirm(); closeSaveModal();
   stopAfk();
+  if (record.kind === 'work') {
+    if (typeof workLoadSharedSnapshot !== 'function' || !workLoadSharedSnapshot(record.snapshot)) return;
+    saveSlotContext = 'work';
+    if (typeof openWorkMode === 'function') openWorkMode(true);
+    if (typeof workSetFeedback === 'function') workSetFeedback(`Загружено сохранение мастерской из ячейки ${slot}.`, 'success');
+    return;
+  }
+  const snapshot = record.snapshot || record;
+  if (!MODE_CONFIG[snapshot.mode]) return;
+  $('workScreen')?.classList.add('hidden');
   state = snapshot;
   ensureRequiredModeStarters();
+  ensureRamMemoryState();
   normalisePsuIds();
   delete state.savedAt;
   delete state.saveVersion;
@@ -275,46 +415,67 @@ function loadGameSlot(slot) {
   save();
   activeEarnTab = 'games';
   localStorage.setItem(EARN_TAB_KEY, activeEarnTab);
+  saveSlotContext = 'game';
   render();
   $('gameResult').textContent = `↩ Загружено сохранение из ячейки ${slot}.`;
 }
-function saveSlotLabel(snapshot) {
+function saveSlotLabel(record) {
+  const snapshot = record?.snapshot || record;
+  if (record?.kind === 'work') {
+    const mode = `Работа · День ${Number(snapshot?.day) || 1}`;
+    const money = formatMoney(Number(snapshot?.cash) || 0);
+    const completed = Number(snapshot?.completed) || 0;
+    const date = record?.savedAt ? new Date(record.savedAt).toLocaleString(currentLanguage() === 'ru' ? 'ru-RU' : 'en-US') : 'Дата неизвестна';
+    return { mode, money, date, detail: `${completed} заказов выполнено` };
+  }
   const mode = MODE_CONFIG[snapshot?.mode]?.label || 'Неизвестный режим';
   const money = formatMoney(Number(snapshot?.money) || 0);
   const date = snapshot?.savedAt ? new Date(snapshot.savedAt).toLocaleString(currentLanguage() === 'ru' ? 'ru-RU' : 'en-US') : (currentLanguage() === 'en' ? 'Date unknown' : 'Дата неизвестна');
-  return { mode, money, date };
+  return { mode, money, date, detail: '' };
 }
 function renderSaveSlots(view = 'manage') {
   const wrap = $('saveSlots');
   if (!wrap) return;
   const loadOnly = view === 'load';
-  wrap.innerHTML = [1,2,3].map((slot) => {
-    const snapshot = loadSaveSlot(slot);
-    if (!snapshot) {
-      return `<article class="save-slot"><div class="save-slot-head"><span class="save-slot-title">Ячейка ${slot}</span><span class="badge">Пусто</span></div><div class="save-slot-empty">Здесь пока нет сохранения.</div><div class="save-slot-actions ${loadOnly ? 'single-action' : ''}">${loadOnly ? '<button class="small" disabled>Загрузить</button>' : `<button class="primary" data-save-slot="${slot}">Сохранить</button><button class="small" disabled>Загрузить</button>`}</div></article>`;
+  const slots = ensureSharedSaveSlots();
+  wrap.innerHTML = Array.from({ length: SAVE_SLOT_COUNT }, (_, index) => {
+    const slot = index + 1;
+    const record = slots[index];
+    if (!record) {
+      return `<article class="save-slot"><div class="save-slot-head"><span class="save-slot-title">Ячейка ${slot}</span><span class="badge">Пусто</span></div><div class="save-slot-empty">Здесь пока нет сохранения.</div><div class="save-slot-actions ${loadOnly ? 'single-action' : ''}">${loadOnly ? '<button class="small" disabled>Загрузить</button>' : `<button class="primary" data-save-slot="${slot}">Сохранить сюда</button><button class="small" disabled>Загрузить</button>`}</div></article>`;
     }
-    const info = saveSlotLabel(snapshot);
-    return `<article class="save-slot occupied"><div class="save-slot-head"><span class="save-slot-title">Ячейка ${slot}</span><span class="badge">Занято</span></div><div class="save-slot-meta"><b>${info.mode}</b><br>💰 $${info.money}<br>🕒 ${info.date}</div><div class="save-slot-actions ${loadOnly ? 'single-action' : ''}">${loadOnly ? `<button class="primary" data-load-slot="${slot}">Загрузить</button>` : `<button class="primary" data-save-slot="${slot}">Сохранить</button><button class="small" data-load-slot="${slot}">Загрузить</button>`}</div></article>`;
+    const info = saveSlotLabel(record);
+    return `<article class="save-slot occupied ${record.kind === 'work' ? 'work-save-record' : 'game-save-record'}"><div class="save-slot-head"><span class="save-slot-title">Ячейка ${slot}</span><span class="badge">${record.kind === 'work' ? 'Работа' : 'Занято'}</span></div><div class="save-slot-meta"><b>${info.mode}</b><br>💰 $${info.money}<br>${info.detail ? `${info.detail}<br>` : ''}🕒 ${info.date}</div><div class="save-slot-actions ${loadOnly ? 'single-action' : ''}">${loadOnly ? `<button class="primary" data-load-slot="${slot}">Загрузить</button>` : `<button class="primary" data-save-slot="${slot}">Перезаписать</button><button class="small" data-load-slot="${slot}">Загрузить</button>`}</div></article>`;
   }).join('');
   wrap.querySelectorAll('[data-save-slot]').forEach((btn) => btn.addEventListener('click', () => saveGameSlot(Number(btn.dataset.saveSlot))));
   wrap.querySelectorAll('[data-load-slot]').forEach((btn) => btn.addEventListener('click', () => loadGameSlot(Number(btn.dataset.loadSlot))));
 }
 function openSaveModal() {
   if (!state) return;
+  saveSlotContext = 'game';
   renderSaveSlots('manage');
-  $('saveTitle').textContent = '💾 Сохранения';
-  $('saveHint').textContent = pendingResetAfterSave ? 'Сначала выбери ячейку для сохранения. После успешного сохранения прохождение будет сброшено.' : 'Выбери ячейку для сохранения текущего прохождения.';
+  $('saveTitle').textContent = '💾 Общие сохранения';
+  $('saveHint').textContent = pendingResetAfterSave ? 'Сначала выбери ячейку для сохранения. После успешного сохранения прохождение будет сброшено.' : '10 общих слотов для всех режимов. Сохранение нового прохождения заменяет выбранную ячейку.';
+  $('saveModal').classList.remove('hidden');
+  $('saveModal').setAttribute('aria-hidden','false');
+}
+function openWorkSaveModal() {
+  if (!(typeof workState !== 'undefined' && workState)) return;
+  saveSlotContext = 'work';
+  renderSaveSlots('manage');
+  $('saveTitle').textContent = '💾 Общие сохранения';
+  $('saveHint').textContent = 'Те же 10 слотов используются во всех режимах. Сохрани мастерскую сюда или загрузи любое прохождение.';
   $('saveModal').classList.remove('hidden');
   $('saveModal').setAttribute('aria-hidden','false');
 }
 function openLoadModal() {
+  saveSlotContext = state ? 'game' : (typeof workState !== 'undefined' && workState ? 'work' : 'game');
   renderSaveSlots('load');
-  $('saveTitle').textContent = '📂 Загрузка сохранения';
-  $('saveHint').textContent = 'Выбери сохранение, которое хочешь загрузить.';
+  $('saveTitle').textContent = '📂 Общие сохранения';
+  $('saveHint').textContent = 'Выбери сохранение любого режима из общих 10 ячеек.';
   $('saveModal').classList.remove('hidden');
   $('saveModal').setAttribute('aria-hidden','false');
 }
-
 function closeSaveModal() {
   $('saveModal').classList.add('hidden');
   $('saveModal').setAttribute('aria-hidden','true');

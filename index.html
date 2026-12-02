@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>PC Builder — v2.1.10</title>
+  <title>PC Builder — v2.3.1</title>
   <link rel="stylesheet" href="style.css">
   <meta name="theme-color" content="#101317">
 </head>
@@ -59,7 +59,7 @@
       <div id="continueWrap" class="continue-wrap hidden">
         <button id="continueBtn" class="menu-link-btn">↩ Продолжить текущую игру</button>
       </div>
-      <div class="menu-version">PC Builder • v2.1.10</div>
+      <div class="menu-version">PC Builder • v2.3.1</div>
     </section>
 
     <section id="modeScreen" class="screen hidden">
@@ -94,6 +94,12 @@
           <button class="mode-card light" data-mode="light">
             <b>🔵 Лайт</b>
             <span>Спокойный режим без лишней экономики и случайных событий. При запуске можно включить новое обучение.</span>
+          </button>
+        </div>
+        <div class="work-mode-choice">
+          <button class="mode-card work" data-mode="work">
+            <b>💼 Работа</b>
+            <span>Заказы клиентов, бюджет, склад, каталог и коммунальные платежи.</span>
           </button>
         </div>
         <button class="mode-card problem-mode-card gated-mode-card" data-mode="problem" data-gated-mode="problem" aria-describedby="advancedAccessHelp">
@@ -216,6 +222,98 @@
         <div class="practice-fps"><div><strong id="practiceFpsTitle">🎮 FPS / performance</strong><span id="practiceFpsHint">Введите игру или программу. Для игр показывается примерный диапазон FPS в 1080p High.</span></div><div class="practice-fps-search"><div class="practice-fps-input-wrap"><div id="practiceFpsSuggestions" class="practice-fps-suggestions" role="listbox" aria-label="Game and app suggestions" hidden></div><input id="practiceFpsInput" type="text" autocomplete="off" aria-autocomplete="list" aria-controls="practiceFpsSuggestions" placeholder="Example: Cyberpunk 2077"></div><button id="practiceFpsBtn" type="button" class="primary">Проверить</button></div><div id="practiceFpsResult" class="practice-fps-result" aria-live="polite"></div></div>
       </section>
     </section>
+
+    <section id="workScreen" class="screen work-screen hidden" aria-label="Работа">
+      <div class="work-screen-header">
+        <button type="button" id="workBackBtn" class="small">← К режимам</button>
+        <div><h2>💼 Работа</h2><p>Мастерская: обслуживай клиентов, закупай детали и следи за коммуналкой.</p></div>
+        <button type="button" id="workSaveBtn" class="primary">💾 Сохранения</button>
+      </div>
+      <div class="work-stats-grid">
+        <div class="work-stat"><span>Кошелёк</span><strong id="workWallet">$500</strong></div>
+        <div class="work-stat"><span>День</span><strong id="workDay">1</strong></div>
+        <div class="work-stat"><span>Клиенты за день</span><strong id="workDayProgress">0 / 0</strong></div>
+        <div class="work-stat"><span>Результат</span><strong id="workCompleted">0 выполнено · 0 провалено</strong></div>
+      </div>
+      <div class="work-main-layout">
+        <main class="panel work-main-panel">
+          <div class="work-panel-heading"><div><span class="work-eyebrow">МАСТЕРСКАЯ</span><h3 id="workActiveClientTitle">Выбери клиента справа</h3></div><span id="workActiveClientStatus" class="work-order-timer">Нет активного заказа</span></div>
+          <p id="workActiveClientBrief" class="work-order-brief">Клиенты появляются справа. Нажми «Рассмотреть», чтобы прочитать заказ и начать работу.</p>
+          <div id="workDayStatus" class="work-day-status">Сегодня клиентов: 0</div>
+          <div class="work-hub-actions">
+            <button type="button" id="workCatalogBtn" class="primary">🛒 Каталог комплектующих</button>
+            <button type="button" id="workWarehouseBtn" class="small">📦 Склад</button>
+          </div>
+          <section class="work-utility-card">
+            <div class="work-utility-heading"><span>⚡ Коммунальные платежи</span><b id="workUtilityStatus">Оплачено</b></div>
+            <p id="workUtilityText">Счёт появится в начале каждого третьего дня.</p>
+            <button type="button" id="workPayUtilityBtn" class="small" disabled>Оплатить счёт</button>
+          </section>
+          <div class="work-rules"><h3>Правила мастерской</h3><ul><li>Каждый день приходит от 2 до 5 клиентов. День не закончится, пока все не будут обслужены или отправлены.</li><li>Клиенты дают бюджет и описывают задачу своими словами.</li><li>Покупай детали в каталоге, они попадают на склад. Максимум 10 экземпляров одной модели.</li><li>Для успешного заказа установи подходящие детали в компьютер клиента и уложись в его бюджет.</li><li>Успех: шанс 10% получить чаевые 20% от бюджета. Провал: остаток бюджета списывается и добавляется штраф 50% от остатка.</li><li>Каждые 3 дня приходит счёт за электричество. Не оплати до завершения дня — Game Over.</li></ul></div>
+          <div class="work-history"><h3>Журнал мастерской</h3><div id="workHistory">Пока записей нет.</div></div>
+        </main>
+        <aside class="panel work-client-dock"><div class="work-client-dock-head"><div><span class="work-eyebrow">ОЧЕРЕДЬ</span><h3>👥 Клиенты</h3></div><span class="work-client-count" id="workClientCount">0</span></div><div id="workClientList" class="work-client-list"></div></aside>
+      </div>
+    </section>
+
+    <div id="workClientModal" class="menu-modal hidden" aria-hidden="true">
+      <div class="menu-modal-backdrop" data-work-close="workClientModal"></div>
+      <section class="menu-modal-window work-client-modal-window" role="dialog" aria-modal="true" aria-labelledby="workClientModalName">
+        <div class="menu-modal-header"><div><span class="work-eyebrow">КЛИЕНТСКИЙ ЗАКАЗ</span><h2 id="workClientModalName">Клиент</h2></div><button type="button" class="small" data-work-close="workClientModal">Закрыть</button></div>
+        <div class="menu-modal-body">
+          <blockquote id="workClientDialogue" class="work-client-dialogue"></blockquote>
+          <div class="work-client-modal-grid"><div><span>Запрос</span><p id="workClientRequest"></p></div><div><span>Что клиент предоставил</span><p id="workClientProvided"></p></div><div><span>Бюджет</span><strong id="workClientBudget"></strong></div><div><span>Критерий приёмки</span><p id="workClientRequirements"></p></div></div>
+          <h3>Компьютер клиента</h3><div id="workClientBuild" class="work-client-build"></div>
+          <div class="work-order-actions"><button type="button" id="workClientCatalogBtn" class="primary">🛒 Открыть каталог</button><button type="button" id="workClientWarehouseBtn" class="small">📦 Открыть склад</button></div>
+          <div class="work-order-actions"><button type="button" id="workDeliverClientBtn" class="primary">✅ Сдать заказ</button><button type="button" id="workClientRefuseBtn" class="danger">Отказаться от заказа</button></div>
+        </div>
+      </section>
+    </div>
+
+    <div id="workCatalogModal" class="menu-modal hidden" aria-hidden="true">
+      <div class="menu-modal-backdrop" data-work-close="workCatalogModal"></div>
+      <section class="menu-modal-window work-catalog-window" role="dialog" aria-modal="true" aria-labelledby="workCatalogTitle">
+        <div class="menu-modal-header"><h2 id="workCatalogTitle">🛒 Каталог комплектующих</h2><button type="button" class="small" data-work-close="workCatalogModal">Закрыть</button></div>
+        <div class="menu-modal-body">
+          <p class="work-modal-hint">В каталоге нет SOLD OUT. Цена каждой модели может отличаться от базы на −30%…+80%. На складе можно хранить до 10 экземпляров одной детали.</p>
+          <input id="workCatalogSearch" type="search" placeholder="Поиск комплектующей…" autocomplete="off">
+          <div id="workCatalogCategories" class="work-catalog-categories">
+            <button type="button" class="active" data-work-catalog-category="ALL">Все</button>
+            <button type="button" data-work-catalog-category="GPU">Видеокарты</button><button type="button" data-work-catalog-category="CPU">Процессоры</button><button type="button" data-work-catalog-category="RAM">Оперативная память</button><button type="button" data-work-catalog-category="Storage">Накопители</button><button type="button" data-work-catalog-category="PSU">Блоки питания</button><button type="button" data-work-catalog-category="Case">Корпуса</button><button type="button" data-work-catalog-category="Motherboard">Материнские платы</button><button type="button" data-work-catalog-category="Cooling">Охлаждение</button><button type="button" data-work-catalog-category="OS">ОС</button>
+          </div>
+          <div id="workCatalogItems" class="work-catalog-items"></div>
+        </div>
+      </section>
+    </div>
+
+    <div id="workWarehouseModal" class="menu-modal hidden" aria-hidden="true">
+      <div class="menu-modal-backdrop" data-work-close="workWarehouseModal"></div>
+      <section class="menu-modal-window work-warehouse-window" role="dialog" aria-modal="true" aria-labelledby="workWarehouseTitle">
+        <div class="menu-modal-header"><h2 id="workWarehouseTitle">📦 Склад мастерской</h2><button type="button" class="small" data-work-close="workWarehouseModal">Закрыть</button></div>
+        <div class="menu-modal-body"><p class="work-modal-hint">Детали можно продать или установить в компьютер клиента, чей заказ открыт.</p><div id="workWarehouseItems" class="work-warehouse-items"></div></div>
+      </section>
+    </div>
+
+    <div id="workSellModal" class="menu-modal hidden" aria-hidden="true">
+      <div class="menu-modal-backdrop" data-work-close="workSellModal"></div>
+      <section class="menu-modal-window work-sell-window" role="dialog" aria-modal="true" aria-labelledby="workSellTitle">
+        <div class="menu-modal-header"><h2 id="workSellTitle">Продажа со склада</h2><button type="button" class="small" data-work-close="workSellModal">Закрыть</button></div>
+        <div class="menu-modal-body"><p id="workSellItemName"></p><p>За одну штуку: <b id="workSellUnitPrice">$0</b></p><p>За весь остаток: <b id="workSellAllPrice">$0</b></p><div id="workSellActions" class="work-order-actions"><button type="button" class="primary" data-work-sell-all>Продать всё</button><button type="button" class="small" data-work-sell-one>Только одну</button><button type="button" class="small" data-work-sell-custom>Ввести цифру</button></div><div id="workSellCustomWrap" class="hidden"><label>Сколько продать? <input id="workSellCustomQty" type="number" min="1" value="1"></label><p>Получишь: <b id="workSellCustomTotal">$0</b></p><div class="work-order-actions"><button type="button" id="workSellCustomConfirm" class="primary">Подтвердить продажу</button><button type="button" id="workSellCustomCancel" class="small">Отмена</button></div></div></div>
+      </section>
+    </div>
+
+    <div id="workPurchaseToastModal" class="work-purchase-toast-modal hidden" role="status" aria-live="polite" aria-atomic="true">
+      <section class="work-purchase-toast-window"><div class="work-purchase-check">✓</div><div class="work-purchase-toast-copy"><h2>Покупка совершена!</h2><p id="workPurchaseToastName"></p><strong id="workPurchaseToastCost"></strong></div></section>
+    </div>
+
+    <div id="workGameOverModal" class="menu-modal hidden" aria-hidden="true">
+      <div class="menu-modal-backdrop"></div>
+      <section class="menu-modal-window work-gameover-window" role="dialog" aria-modal="true" aria-labelledby="workGameOverTitle">
+        <div class="menu-modal-header"><h2 id="workGameOverTitle">⚡ Свет отключён</h2></div>
+        <div class="menu-modal-body"><p id="workGameOverText">Коммунальный счёт не был оплачен. Работа завершена.</p><div class="work-order-actions"><button type="button" id="workRestartBtn" class="primary">Начать заново</button><button type="button" id="workGameOverBackBtn" class="small">К режимам</button></div></div>
+      </section>
+    </div>
+    <div id="workResultToast" class="work-result-toast" role="status" aria-live="polite"><span>ℹ️</span><b data-work-toast-text></b></div>
 
     <div id="practiceEquipToast" class="practice-equip-toast hidden" role="status" aria-live="polite" aria-atomic="true">
       <span class="practice-equip-toast-check" aria-hidden="true">✓</span>
@@ -359,6 +457,31 @@
   </main>
 
 
+  <div id="ramPurchaseModal" class="menu-modal hidden ram-modal" aria-hidden="true">
+    <div class="menu-modal-backdrop"></div>
+    <section class="menu-modal-window ram-purchase-window" role="dialog" aria-modal="true" aria-labelledby="ramPurchaseTitle">
+      <div class="menu-modal-header"><h2 id="ramPurchaseTitle">🧠 Комплект оперативной памяти</h2><button id="ramPurchaseCancelBtn" class="small">Отмена</button></div>
+      <div id="ramPurchaseChoices" class="menu-modal-body ram-kit-choices"></div>
+    </section>
+  </div>
+
+  <div id="ramInstallModal" class="menu-modal hidden ram-modal" aria-hidden="true">
+    <div class="menu-modal-backdrop"></div>
+    <section class="menu-modal-window ram-install-window" role="dialog" aria-modal="true" aria-labelledby="ramInstallTitle">
+      <div class="menu-modal-header"><h2 id="ramInstallTitle">🧠 Установка оперативной памяти</h2><button id="ramInstallDoneBtn" class="primary">Готово</button></div>
+      <div class="menu-modal-body ram-install-body">
+        <div id="ramInstallCount" class="ram-install-count">Свободно в инвентаре: 0 планок</div>
+        <label class="ram-install-select-label" for="ramInstallModuleSelect">Выбранная планка</label>
+        <select id="ramInstallModuleSelect" class="ram-install-select"><option value="">Нет свободных планок</option></select>
+        <div id="ramInstallTotal" class="ram-install-total"></div>
+        <div id="ramInstallNotice" class="ram-install-notice" aria-live="polite"></div>
+        <div id="ramInstallSlotGrid" class="ram-dimm-grid"></div>
+      </div>
+    </section>
+  </div>
+
+  <div id="ramPurchaseToast" class="ram-purchase-toast" role="status" aria-live="polite"></div>
+
   <div id="osModal" class="menu-modal hidden" aria-hidden="true">
     <div class="menu-modal-backdrop"></div>
     <section class="menu-modal-window" role="dialog" aria-modal="true" aria-labelledby="osTitle">
@@ -423,6 +546,18 @@
       <div id="sellBlockedContent" class="menu-modal-body"></div>
       <div class="sell-blocked-actions">
         <button id="sellBlockedOkBtn" class="primary">Понятно</button>
+      </div>
+    </section>
+  </div>
+
+  <div id="discardConfirmModal" class="menu-modal hidden" aria-hidden="true">
+    <div class="menu-modal-backdrop"></div>
+    <section class="menu-modal-window discard-confirm-window" role="dialog" aria-modal="true" aria-labelledby="discardConfirmTitle">
+      <div class="menu-modal-header"><h2 id="discardConfirmTitle">🗑 Выбросить сломанную деталь?</h2></div>
+      <div id="discardConfirmContent" class="menu-modal-body"></div>
+      <div class="discard-confirm-actions">
+        <button id="discardConfirmYesBtn" class="danger">🗑 Выбросить</button>
+        <button id="discardConfirmNoBtn" class="small">Отмена</button>
       </div>
     </section>
   </div>
@@ -838,6 +973,7 @@
   <script src="13-settings-update-ui.js"></script>
   <script src="15-problem-mode.js"></script>
   <script src="16-practice-mode.js"></script>
+  <script src="17-work-mode.js"></script>
   <script src="14-main.js"></script>
 </body>
 </html>

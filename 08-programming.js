@@ -16,6 +16,28 @@ function programmingCodeMatches(input, expected) {
   // Программирование сдаётся строго: ни лишних пробелов, ни лишних строк.
   return normalizeExactCode(input) === normalizeExactCode(expected);
 }
+function programmingBlockClipboardInsert(event) {
+  event.preventDefault();
+  event.stopPropagation();
+  const note = $('programmingEditorNote');
+  if (note) note.textContent = '🚫 Вставка из буфера отключена. Вводи решение вручную.';
+  const status = $('programmingStatus');
+  if (status) status.textContent = 'Вставка текста и перетаскивание кода в редактор запрещены для честного прохождения задания.';
+}
+function installProgrammingClipboardGuard(input) {
+  if (!input || input.dataset.clipboardGuard === '1') return;
+  input.dataset.clipboardGuard = '1';
+  input.addEventListener('paste', programmingBlockClipboardInsert);
+  input.addEventListener('drop', programmingBlockClipboardInsert);
+  input.addEventListener('beforeinput', event => {
+    if (/^insertFrom(?:Paste|Drop|Yank)/i.test(String(event.inputType || ''))) programmingBlockClipboardInsert(event);
+  });
+  input.addEventListener('keydown', event => {
+    const key = String(event.key || '').toLowerCase();
+    const pasteShortcut = ((event.ctrlKey || event.metaKey) && key === 'v') || (event.shiftKey && key === 'insert');
+    if (pasteShortcut) programmingBlockClipboardInsert(event);
+  });
+}
 function escapeCodeHtml(value) { return String(value).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
 function highlightCode(code) {
   let out = escapeCodeHtml(code);
@@ -57,6 +79,7 @@ function programmingRequirementText() {
   return `🔒 ${problems.join(' · ')}`;
 }
 function programmingReward(task) {
+  if (!graphicsOutputStatus().available) return 0;
   const baseByDifficulty = { 1: 50, 2: 75, 3: 100, 4: 125 };
   let reward = Number(baseByDifficulty[Number(task?.difficulty)] || 50) * pcMultiplier();
   const os = installedItem('OS');
@@ -67,8 +90,9 @@ function renderProgrammingPanel() {
   const area=$('programmingArea'); if(!area||!state)return;
   if(!programmingCanStart()) { area.innerHTML=`<div class="programming-card"><div class="programming-summary"><div><b>💻 Программирование</b><span>Пиши небольшие программы по готовому шаблону и получай деньги только после успешного завершения.</span></div><div class="programming-badge-row"><span class="badge">JavaScript · HTML · Python · C++ · Java</span></div></div><div class="programming-requirement locked">❌ Программирование недоступно: исправь сборку ПК.<br>${programmingRequirementText()}</div></div>`; return; }
   if(!programmingTask)pickProgrammingTask(); const task=programmingTask;
-  area.innerHTML=`<div class="programming-card"><div class="programming-summary"><div><b>💻 ${task.language}: ${task.title}</b><span>${task.prompt}</span></div><div class="programming-badge-row"><span class="badge">Сложность ${task.difficulty}/4</span><span class="badge">+$${formatMoney(programmingReward(task))} за успех</span></div></div><div class="programming-editor-wrap"><pre id="programmingReference" class="programming-reference-overlay" aria-hidden="true"></pre><textarea id="programmingInput" class="programming-editor" spellcheck="false" autocomplete="off"></textarea></div><div id="programmingEditorNote" class="programming-editor-note">Нажми на поле ввода…</div><div class="programming-actions"><button id="programmingCheckBtn" class="primary">✓ Проверить код</button><button id="programmingNextBtn" class="small">↻ Другая задача</button></div><div id="programmingStatus" class="programming-status">${task.hint}</div></div>`;
+  area.innerHTML=`<div class="programming-card"><div class="programming-summary"><div><b>💻 ${task.language}: ${task.title}</b><span>${task.prompt}</span></div><div class="programming-badge-row"><span class="badge">Сложность ${task.difficulty}/4</span><span class="badge">+$${formatMoney(programmingReward(task))} за успех</span></div></div><div class="programming-editor-wrap"><pre id="programmingReference" class="programming-reference-overlay" aria-hidden="true"></pre><textarea id="programmingInput" class="programming-editor" spellcheck="false" autocomplete="off"></textarea></div><div id="programmingEditorNote" class="programming-editor-note">Нажми на поле ввода… Вставка из буфера отключена.</div><div class="programming-actions"><button id="programmingCheckBtn" class="primary">✓ Проверить код</button><button id="programmingNextBtn" class="small">↻ Другая задача</button></div><div id="programmingStatus" class="programming-status">${task.hint}</div></div>`;
   const input=$('programmingInput'),reference=$('programmingReference'),note=$('programmingEditorNote');
+  installProgrammingClipboardGuard(input);
   if(input&&reference){
     const expectedCode=String(task.template).replace('___', task.answer);
     const lines=expectedCode.replace(/\r/g,'').split('\n');
@@ -97,6 +121,7 @@ function checkProgrammingTask() {
   if(!programmingCanStart()||!programmingTask){renderProgrammingPanel();return;}
   const input=$('programmingInput'),status=$('programmingStatus'); if(!input||!status)return;
   const expected=String(programmingTask.template).replace('___', programmingTask.answer);
+  if(!graphicsOutputStatus().available) { requireGraphicsOutput('Программирование'); renderProgrammingPanel(); return; }
   if(!programmingCodeMatches(input.value, expected)) { status.innerHTML=`❌ Код не совпадает с ориентиром точь-в-точь. Проверь пробелы, переносы строк и символы.`; return; }
   const reward=programmingReward(programmingTask); state.money+=reward; const fireTriggered=maybeTriggerBlackMarketFire(0.01,'программирование'); state.programmingStats=state.programmingStats||{completed:0}; state.programmingStats.completed+=1;
   $('money').textContent=formatMoney(state.money); const rewardParts = [`💻 Код успешно выполнен! +$${formatMoney(reward)}`, `ПК ×${pcMultiplier().toFixed(2)}`];

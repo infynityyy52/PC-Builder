@@ -1,4 +1,4 @@
-const GAME_VERSION = 'v2.1.10';
+const GAME_VERSION = 'v2.3.1';
 
 const LIGHT_START_BUILD = Object.freeze({
   CPU: 'cpu-i3-10100',

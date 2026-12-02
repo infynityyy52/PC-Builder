@@ -299,11 +299,15 @@ function fpsLabel(fps, recommended) {
 function renderGamePicker() {
   const picker = $('gamePicker');
   if (!picker || !state) return;
+  // Keep the mini-game catalogue visible even when the current build cannot
+  // output video. The graphics check belongs to the launch action in chooseGame().
+  const graphicsAvailable = graphicsOutputStatus().available;
   picker.innerHTML = GAME_LIBRARY.map((game) => {
-    const fps = gameFPS(game);
-    const status = fpsLabel(fps, game.recommended);
+    const fps = graphicsAvailable ? gameFPS(game) : 0;
+    const status = graphicsAvailable ? fpsLabel(fps, game.recommended) : '❌ Нет вывода изображения';
+    const fpsText = graphicsAvailable ? `${fps} FPS` : 'Нет графики';
     return `<button class="game-card game-tier-${game.tier}" data-game="${game.id}">
-      <div class="game-card-top"><strong>${game.icon} ${game.name}</strong><span class="fps-pill">${fps} FPS</span></div>
+      <div class="game-card-top"><strong>${game.icon} ${game.name}</strong><span class="fps-pill">${fpsText}</span></div>
       <span>${game.description}</span>
       <div class="game-meta"><span>Уровень ${game.tier}</span><span>Требовательность ${game.demand}/100</span><span>${status}</span></div>
     </button>`;
@@ -327,6 +331,7 @@ function pcMultiplier() {
 }
 function lightClickReward() { return Math.max(10, Math.floor(10 * pcMultiplier())); }
 function rewardForPerformance(performance, gameId = activeGame) {
+  if (!graphicsOutputStatus().available) return 0;
   const performanceMultiplier = Math.max(0.2, Math.min(1.8, performance));
   const gameRewardMultiplier = MINI_GAME_REWARD_MULTIPLIERS[gameId] || 1;
   let reward = state.baseReward * pcMultiplier() * performanceMultiplier * 1.10 * gameRewardMultiplier;
@@ -381,6 +386,7 @@ function closeGame() {
 function chooseGame(type) {
   const game = gameById(type);
   if (!game) return;
+  if (!requireGraphicsOutput('Мини-игры')) return;
   const issues = checkCompatibility();
   if (issues.length) { openDiagnostic(issues); $('gameResult').textContent = 'Запуск заблокирован: сначала исправь сборку.'; return; }
   closeGame();
@@ -808,6 +814,9 @@ function renderPcCoupons() {
 }
 
 function showMainMenu() {
+  if (typeof workSuspendTimers === 'function') workSuspendTimers();
+  $('workScreen')?.classList.add('hidden');
+  const workGameOver = $('workGameOverModal'); if (workGameOver) { workGameOver.classList.add('hidden'); workGameOver.setAttribute('aria-hidden', 'true'); }
   if (typeof closePracticeWorkspace === 'function') closePracticeWorkspace();
   cancelOsInstall();
   closeGame();
@@ -823,6 +832,9 @@ function showMainMenu() {
 }
 
 function showModeScreen() {
+  if (typeof workSuspendTimers === 'function') workSuspendTimers();
+  $('workScreen')?.classList.add('hidden');
+  const workGameOver = $('workGameOverModal'); if (workGameOver) { workGameOver.classList.add('hidden'); workGameOver.setAttribute('aria-hidden', 'true'); }
   if (typeof closePracticeWorkspace === 'function') closePracticeWorkspace();
   closeGame();
   stopAfk();
@@ -861,6 +873,18 @@ function clearAfkTasks() {
   clearAfkTaskSpawnTimers();
   clearAfkStopListeners();
   afkComponentTask = null;
+  closeAfkTask();
+}
+function closeTransientModalsAfterAfkStop(){
+  document.querySelectorAll('.menu-modal, .shop-modal, .practice-game-modal').forEach(modal=>{
+    const id=modal.id||'';
+    if(/coupon/i.test(id)) return;
+    const isBreakdown=id==='diagnosticModal' && !modal.classList.contains('hidden') && (modal.dataset.afkBreakdown==='true' || !!modal.querySelector('.breakdown-alert'));
+    if(isBreakdown) return;
+    modal.classList.add('hidden');
+    modal.setAttribute('aria-hidden','true');
+  });
+  if (typeof closeDiscardConfirm === 'function') closeDiscardConfirm();
   closeAfkTask();
 }
 function pruneAfkTasks() {

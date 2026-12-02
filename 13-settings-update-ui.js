@@ -384,6 +384,31 @@ const I18N_QUALITY_EXACT = {
   "📦 Экзамен завершён": "📦 Exam Finished",
   "🔎 Разбор ошибок": "🔎 Error Analysis"
 };
+
+// v2.2.2 Work mode UI labels.
+Object.assign(I18N_EXACT, {
+  '💼 Работа':'💼 Work',
+  'Заказы клиентов, бюджет, сроки и коммунальные платежи.':'Customer jobs, budgets, deadlines, and utility bills.',
+  'Кошелёк':'Wallet', 'День':'Day', 'Следующий клиент':'Next customer', 'Заказы выполнены':'Jobs completed',
+  'ТЕКУЩИЙ КЛИЕНТ':'CURRENT CUSTOMER', 'Клиент ожидается':'Waiting for a customer',
+  'Новый клиент появится в ближайшее время.':'A new customer will arrive soon.',
+  'Бюджет заказа':'Order budget', 'Уже потрачено':'Spent', 'Остаток':'Remaining',
+  'Закупить выбранное':'Purchase selected items', 'Сдать заказ':'Deliver order',
+  '⚡ Коммуналка':'⚡ Utilities', 'Оплачено':'Paid',
+  'Счёт появится в конце каждого третьего дня.':'A bill appears at the end of every third day.',
+  'Оплатить счёт':'Pay bill', 'Правила работы':'Work rules', 'Последние заказы':'Recent orders',
+  'Пока заказов нет.':'No orders yet.', '⚡ Свет отключён':'⚡ Power shut off',
+  'Коммунальный счёт не был оплачен. Работа завершена.':'The utility bill was not paid. The run is over.',
+  'Начать заново':'Start over', 'К режимам':'Back to modes',
+  'Выбери деталь для клиента':'Choose a component for the customer',
+  'Без отдельной видеокарты':'No discrete graphics card',
+  'Минимальная суммарная мощность:':'Minimum total power:',
+  'Совместимость обязательна.':'Compatibility is required.',
+  'Стоимость выбранного:':'Selected item cost:', 'Стоимость выбранной сборки:':'Selected build cost:',
+  'Офисный ПК':'Office PC', 'Игровой ПК для 1080p':'1080p gaming PC', 'Игровой ПК для 1440p':'1440p gaming PC',
+  'Переустановка Windows':'Windows reinstallation', 'Сборка':'Build', 'Замена компонента':'Component replacement'
+});
+
 function translateRuText(value){
   if(typeof value !== 'string' || !value || !isEnglish()) return value;
   if(I18N_QUALITY_EXACT[value]) return I18N_QUALITY_EXACT[value];
@@ -432,7 +457,50 @@ function localizeNode(root=document){
   root.querySelectorAll?.('input[placeholder],textarea[placeholder],[title],[aria-label]').forEach(el=>{if(shouldSkipLocalizationNode(el))return;['placeholder','title','aria-label'].forEach(attr=>{if(el.hasAttribute(attr)){const v=el.getAttribute(attr),t=translateRuText(v);if(t!==v)el.setAttribute(attr,t);}});});
 }
 
-const UPDATE_LOG_EN = `v2.1.10 — MINI-GAME INPUT LATENCY AND REWARD BALANCE
+const UPDATE_LOG_EN = `v2.3.1 — MODULAR RAM KITS, DIMM SLOT INSTALLATION AND DUAL-CHANNEL BONUS
+- RAM purchases now let the player choose a physical kit layout. A 32 GB DDR4 kit on a four-slot board offers 4×8 GB or 2×16 GB; single-stick kits are shown only when no multi-stick layout exists.
+- Installed RAM is tracked as physical DIMMs, not only as one aggregate SKU. The installation dialog displays the board's actual 2/4 slots, remaining stock, capacity, and the +10 PC Power dual-channel bonus.
+- Clicking an occupied slot replaces its module when a spare is available. Empty-stock slot clicks explain that no DIMMs are available; the installation dialog closes only with its Done button.
+- Selling one RAM stick now preserves the remaining stock quantity. RAM inventory quantities survive saves, and old saves migrate from the previous single-SKU RAM representation.
+- Save/Overwrite and Load controls are now vertically stacked in each of the 10 shared save slots.
+
+v2.2.3 — COHERENT WORK ORDERS, SHARED SAVES AND UI FIXES
+- Unified save slots across every mode into one shared set of 10 slots arranged in a five-column, two-row grid. Existing game and Work saves are migrated into the shared set on first open; the 10 newest compatible saves are retained.
+- Rebuilt customer greetings and briefs from the same job type, so repair, upgrade, Windows reinstall, and full-build descriptions cannot contradict the supplied computer. Existing Work saves are normalized on load.
+- Fixed Windows acceptance checks: the current installed OS is evaluated, and an already-installed edition such as Windows 11 Pro satisfies a Windows 11 Home minimum. Added a real Windows-rank helper, removing the workWindowsRank ReferenceError.
+- Work Mode catalogue now uses the same item ordering as the main catalogue. Purchase confirmation is a compact non-blocking card, count inputs have no spinner arrows, and controls use the site's standard theme colours.
+- Refusal shake now affects only the workshop panel; the fixed customer queue stays stationary.
+
+v2.2.2 — WORK MODE OVERHAUL, 10 SAVE SLOTS AND TERRARIA FPS
+- Reordered the mode cards to Practice → Lite → Work (Work is now to the right of Lite).
+- Rebuilt Work mode around 2–5 clients per day. Each customer has their own spoken request, client PC or build brief, budget, and Review/Refuse actions. A day advances only after every customer is resolved.
+- Added a searchable component catalogue with no SOLD OUT state, per-item price changes from −30% to +80%, multi-buy up to 10 units per model, a warehouse, installation into a client PC, and partial/all/custom-quantity sales. Purchases show a three-second confirmation.
+- Added 10 manual Work saves arranged in a five-column, two-row grid. New runs start with exactly $500 personal capital; a client's order budget is added only when that client is reviewed, and is never deposited twice.
+- Added repair, upgrade, OS reinstall, and full-build customers with success/failure dialogue, refusal penalties, and a brief red shake/vignette on failure.
+- Terraria FPS no longer has a hard-coded 60 FPS cap in the Practice estimate. Added a graphics-quality preset so quality, resolution, and upscaling affect the estimate. The modal notes that Terraria itself defaults to a 60 FPS game cap.
+
+v2.2.1 — WORK MODE, REAL-WORLD PRACTICE PRICES, NEW GAMES AND STARTER PROTECTION
+- Added the Work mode to the left of Lite: customers arrive every five minutes with repair, Windows reinstall, and full-PC build orders. Each order has a budget and a deadline; successful completion has a 10% chance of a 20%-of-budget tip. Failed orders lose the remaining budget plus a 50% penalty on that remainder. An electricity bill is due every third day; missing its payment deadline ends the run.
+- Added 14 Practice games: Muck, Valheim, Terraria, The Forest, Sons of the Forest, Lethal Company, Phasmophobia, Rust, Subnautica, Raft, Project Zomboid, Euro Truck Simulator 2, THE FINALS, and Dead by Daylight.
+- Practice component totals now use approximate real-world US-dollar prices rather than the in-game career catalog prices.
+- CPU information now explains performance cores (P-cores), efficient cores (E-cores), and hybrid CPU examples.
+- Starter parts are invulnerable and cannot be sold or discarded, including after they are replaced.
+
+v2.1.12 — AFK MODAL CLEANUP, BROKEN-PART DISCARD, GPU MARKET AND PSU HOVER GLOW
+- Stopping AFK now immediately closes active challenge overlays and cancels parallel tasks, while coupon and breakdown dialogs remain visible.
+- Broken inventory components now offer Discard instead of Sell. Discarding permanently removes the item and pays nothing.
+- Mini-game cards always remain visible, even without working graphics. The graphics check runs only when a player launches a game and opens the standard diagnostic modal; Hardcore shows only its generic error modal.
+- GPU market markups are independently randomized from +50% to +200% per model. Factory events affect only their selected categories.
+- PSU cards and certificate options glow on hover by certification: blue Standard, orange Bronze, silver Silver, pale-yellow Gold.
+
+` + `v2.1.11 — GRAPHICS BOOT CHECK AND PROGRAMMING PASTE GUARD
+
+- Added a system-wide graphics-output check. A working discrete GPU or a CPU with catalogued integrated graphics is required before mini-games and earning activities can start or pay rewards.
+- A placeholder \"Integrated graphics\" GPU slot no longer counts as a real adapter when the installed CPU has no iGPU. Intel F-series models such as Core i5-12400F correctly require a discrete GPU.
+- Added a final compatibility check before AFK component-task and AI-training rewards are paid, and disabled the AI/AFK start controls when no working graphics device is available.
+- Disabled clipboard paste, drag-and-drop insertion, Ctrl/Cmd+V, and Shift+Insert in the Programming editor only. Typing and editing remain available.
+
+v2.1.10 — MINI-GAME INPUT LATENCY AND REWARD BALANCE
 
 - Mini-game clicks and gameplay key inputs now use an FPS-based input delay: about 2 seconds at 10 FPS and 20 ms at 100 FPS or above. The delay follows the live FPS, including the selected mini-game upscaler.
 - Arrow keys and Space no longer scroll the page while a mini-game is active. Text entry stays responsive; submit actions are delayed with gameplay input.
@@ -800,7 +868,7 @@ function initLocalization(){
   document.documentElement.lang=currentLanguage();
   updateBootLoadingText();
   if(isEnglish()){
-    document.title='PC Builder — v2.1.10';
+    document.title='PC Builder — v2.3.1';
     const observer=new MutationObserver((records)=>{for(const record of records){if(record.type==='characterData'){if(shouldSkipLocalizationNode(record.target))continue;const t=translateRuText(record.target.nodeValue);if(t!==record.target.nodeValue)record.target.nodeValue=t;} else record.addedNodes.forEach(node=>{if(shouldSkipLocalizationNode(node))return;if(node.nodeType===Node.TEXT_NODE){const t=translateRuText(node.nodeValue);if(t!==node.nodeValue)node.nodeValue=t;}else if(node.nodeType===Node.ELEMENT_NODE)localizeNode(node);});}});
     observer.observe(document.body,{childList:true,subtree:true,characterData:true});
     window.__pcBuilderI18nObserver=observer;
@@ -811,6 +879,49 @@ function initLocalization(){
 initLocalization();
 
 const UPDATE_LOG = `
+v2.3.1 — МОДУЛЬНЫЕ КОМПЛЕКТЫ RAM, УСТАНОВКА ПО DIMM-СЛОТАМ И БОНУС ДВУХКАНАЛА
+- При покупке RAM можно выбрать физическую конфигурацию комплекта. Для 32 GB DDR4 на плате с четырьмя слотами доступны 4×8 GB или 2×16 GB; одиночная планка предлагается только если нет подходящей многопланочной конфигурации.
+- Оперативная память отслеживается отдельными физическими модулями. Модалка установки показывает реальные 2/4 слота материнской платы, остаток планок, общий объём и бонус +10 мощности за две или более установленные планки.
+- Нажатие на занятый слот заменяет модуль, если есть свободная планка. При пустом складе нажатие на слот показывает предупреждение. Модалку установки можно закрыть только кнопкой «Готово».
+- Продажа одной планки больше не удаляет остаток этой же модели со склада. Количество модулей сохраняется, а старые сохранения переводятся с прежней модели одной RAM-позиции.
+- Кнопки «Сохранить/Перезаписать» и «Загрузить» в 10 общих ячейках расположены друг под другом.
+
+v2.2.3 — СОГЛАСОВАННЫЕ ЗАКАЗЫ, ОБЩИЕ СОХРАНЕНИЯ И ПРАВКИ ИНТЕРФЕЙСА
+- Объединены сохранения всех режимов в единые 10 слотов в сетке 5×2. Старые игровые и рабочие сохранения автоматически объединяются при первом открытии; остаются 10 самых свежих совместимых сохранений.
+- Реплики, запросы и предоставленное оборудование клиента генерируются из одного типа заказа: ремонт, апгрейд, Windows или полная сборка. Старые рабочие сохранения нормализуются при загрузке.
+- Исправлена проверка Windows: проверяется уже установленная ОС, Windows 11 Pro проходит критерий «не ниже Windows 11 Home». Добавлена реальная функция ранжирования Windows, устранена ошибка workWindowsRank is not defined.
+- Каталог «Работа» использует тот же порядок деталей, что и основной магазин. Подтверждение покупки стало компактной карточкой без затемнения всего экрана; убраны стрелки у числовых полей; кнопки приведены к общей теме сайта.
+- При отказе трясётся только панель мастерской, а закреплённый список клиентов остаётся на месте.
+
+v2.2.2 — ПЕРЕРАБОТКА РАБОТЫ, 10 СОХРАНЕНИЙ И FPS TERRARIA
+- Карточки режимов переставлены: Практика → Лайт → Работа; режим «Работа» теперь справа от Лайта.
+- Режим «Работа» перестроен вокруг 2–5 клиентов в день. Каждый клиент сам формулирует запрос, приносит бюджет и свой ПК или задание на сборку; есть кнопки «Рассмотреть» и «Отказаться». День заканчивается только после решения всех заказов.
+- Добавлен каталог деталей без SOLD OUT: цена каждой модели случайно меняется от −30% до +80%, можно купить до 10 штук одной модели, детали попадают на склад. Из склада можно продавать все/одну/указанное количество или устанавливать детали в ПК клиента.
+- Добавлены 10 ручных слотов сохранения в сетке 5×2. Новое прохождение начинается ровно с $500 личного капитала; бюджет клиента поступает в кассу только при рассмотрении заказа и не зачисляется повторно.
+- Добавлены заказы на ремонт, апгрейд, установку Windows и сборку ПК, персональные реплики клиентов, чаевые и штрафы; отказ вызывает короткую красную виньетку и тряску экрана.
+- У Terraria удалён искусственный предел 60 FPS в расчёте Practice. Добавлена настройка качества графики, которая влияет на FPS вместе с разрешением и апскейлингом. В карточке есть примечание о стандартном игровом лимите Terraria в 60 FPS.
+
+v2.2.1 — РАБОТА, РЕАЛЬНЫЕ ЦЕНЫ В ПРАКТИКЕ, НОВЫЕ ИГРЫ И ЗАЩИТА СТАРТОВЫХ ДЕТАЛЕЙ
+- Добавлен режим «Работа» слева от Лайта: каждые 5 минут приходят клиенты с заказами на ремонт, переустановку Windows или сборку ПК. У каждого заказа есть бюджет и срок; за успех есть 10% шанс получить чаевые в размере 20% бюджета. За провал забирают остаток бюджета и дополнительно штрафуют на 50% остатка. Каждые 3 дня нужно оплатить электричество, иначе прохождение заканчивается.
+- В Практику добавлены 14 игр: Muck, Valheim, Terraria, The Forest, Sons of the Forest, Lethal Company, Phasmophobia, Rust, Subnautica, Raft, Project Zomboid, Euro Truck Simulator 2, THE FINALS и Dead by Daylight.
+- В Практике цены комплектующих теперь показывают ориентировочную реальную стоимость в долларах США, а не внутриигровую цену.
+- В информации о CPU добавлены производительные P-ядра и энергоэффективные E-ядра, а также примеры гибридных процессоров.
+- Стартовые детали режима нельзя сломать, продать или выбросить, даже если они уже заменены.
+
+v2.1.12 — МОДАЛКИ AFK, ВЫБРОС СЛОМАННЫХ ДЕТАЛЕЙ И РЫНОК GPU
+- При остановке AFK испытания и временные модалки закрываются; модалки купонов и поломки сохраняются.
+- Для сломанных деталей вместо продажи доступен выброс без выплаты денег.
+- Список мини-игр отображается даже без рабочей графики. Проверка запускается только при нажатии на игру и открывает стандартную модалку диагностики; в хардкоре показывается только общая модалка ошибки.
+- Наценка каждой видеокарты рассчитывается независимо в диапазоне +50–200%; событие фабрики затрагивает только выбранные категории.
+- Блоки питания подсвечиваются при наведении: стандарт — голубой, Bronze — оранжевый, Silver — светло-серый, Gold — светло-жёлтый.
+
+v2.1.11 — ПРОВЕРКА ГРАФИКИ ПРИ ЗАПУСКЕ И ЗАЩИТА ПРОГРАММИРОВАНИЯ
+
+- Добавлена общая проверка графического устройства. Для запуска мини-игр и получения игровых выплат нужна рабочая дискретная видеокарта или процессор с поддерживаемой встроенной графикой.
+- Заглушка «Встроенная графика» в слоте GPU больше не считается настоящим адаптером, если у установленного CPU нет iGPU. Процессоры Intel с индексом F, например Core i5-12400F, требуют дискретную видеокарту.
+- Перед выплатами AFK-испытаний и обучения ИИ повторно проверяется возможность запуска ПК. Кнопки старта AFK и ИИ блокируются при отсутствии графического устройства.
+- В редакторе программирования запрещены вставка из буфера, перетаскивание текста, Ctrl/Cmd+V и Shift+Insert. Обычный ручной ввод и редактирование остаются доступными.
+
 v2.1.10 — ЗАДЕРЖКА ВВОДА В МИНИ-ИГРАХ И БАЛАНС НАГРАД
 
 - В мини-играх задержка кликов и игровых нажатий теперь зависит от FPS: около 2 секунд при 10 FPS и 20 мс при 100 FPS и выше. Задержка пересчитывается с текущим FPS, включая выбранный апскейлер.
@@ -2729,6 +2840,7 @@ function lightGuideClickGuard(event) {
 }
 function lightModeClick(){
   if(!isLightMode())return;
+  if(!requireGraphicsOutput('Кликер'))return;
   const reward=lightClickReward();
   state.money+=reward;
   lightClickerCount=Number(state.lightClickerCount)||0;

@@ -231,6 +231,7 @@ function trySpawnAfkTask() {
   renderAfkPanel();
 }
 function componentTaskReward(type) {
+  if (!graphicsOutputStatus().available) return 0;
   const item = installedItem(type === 'gpu' ? 'GPU' : type === 'storage' ? 'Storage' : 'CPU');
   if (!item) return 0;
   const factor = type === 'gpu' ? 0.65 : type === 'storage' ? 0.40 : 0.55;
@@ -239,6 +240,14 @@ function componentTaskReward(type) {
 function finishAfkComponentTask(type, message) {
   const task = afkTasks[type];
   if (!task) return;
+  const compatibilityIssues = checkCompatibility();
+  if (compatibilityIssues.length) {
+    stopAfk();
+    renderAfkPanel();
+    if (typeof openDiagnostic === 'function') openDiagnostic(compatibilityIssues);
+    if ($('gameResult')) $('gameResult').textContent = 'Награда заблокирована: ПК не проходит проверку запуска.';
+    return;
+  }
   clearAfkTaskTimers(task);
   if (type === 'storage') clearAfkStopListeners();
   delete afkTasks[type];
@@ -259,14 +268,11 @@ function failAfkTask(type, message) {
   const category = type === 'gpu' ? 'GPU' : type === 'storage' ? 'Storage' : 'CPU';
   clearAfkTaskTimers(task);
   if (type === 'storage') clearAfkStopListeners();
-  delete afkTasks[type];
-  afkRunning = false;
-  resetAfkTimersOnly();
-  clearAfkTaskSpawnTimers();
-  afkOverheated = false; afkCoolProgress = 0; afkHeatDeadline = 0; afkExitPending = false;
   const broken = [];
   const b = breakInstalledComponent(category);
   if (b) broken.push(b);
+  // A failed challenge terminates the whole AFK session and cancels parallel tests.
+  stopAfk();
   render();
   if (broken.length === 1) {
     showBreakdownWarning(broken[0]);
@@ -274,6 +280,7 @@ function failAfkTask(type, message) {
     const modal = $('diagnosticModal'), content = $('diagnosticContent'), title = $('diagnosticTitle');
     if (title) title.textContent = '💥 Поломка компонентов';
     if (modal && content) {
+      modal.dataset.afkBreakdown = 'true';
       content.innerHTML = `<div class="diagnostic-error breakdown-alert"><div class="diagnostic-count">💥 Авария: вышли из строя ${broken.length} детали</div><p>${message}</p><div class="diagnostic-list">${broken.map((b) => `<article class="diagnostic-item"><b>${b.item.name}</b><small>Степень поломки: ${b.damage}% · Ремонт: $${formatMoney(b.cost)}</small></article>`).join('')}</div><div class="breakdown-actions"><button class="primary" id="closeMultiBreak">Понятно</button></div></div>`;
       modal.classList.remove('hidden'); modal.setAttribute('aria-hidden','false');
       $('closeMultiBreak')?.addEventListener('click', closeDiagnostic);
@@ -322,15 +329,16 @@ function bindAfkTaskEvents() {
 }
 function stopAfk(options = {}) {
   if (!options.preserveHeat) { afkExitPending = false; afkOverheated = false; afkCoolProgress = 0; afkHeatDeadline = 0; }
-  afkRunning = false; resetAfkTimersOnly(); clearAfkTasks();
+  afkRunning = false;
+  resetAfkTimersOnly();
+  clearAfkTasks();
+  if (typeof closeTransientModalsAfterAfkStop === 'function') closeTransientModalsAfterAfkStop();
 }
 function requestStopAfk() {
-  if (!afkRunning) return;
-  if (afkOverheated) { afkExitPending = true; renderAfkPanel(); return; }
-  if (afkTaskCount()) {
-    afkExitPending = true; renderAfkPanel(); return;
-  }
-  stopAfk(); renderAfkPanel();
+  if (!afkRunning && !afkTaskCount()) return;
+  // AFK stop cancels all pending tests immediately, so no challenge overlay can trap the player.
+  stopAfk();
+  renderAfkPanel();
 }
 function renderEarnTabs() {
   const gamesTab = $('miniGamesTab'), afkTabEl = $('afkTab'), aiTabEl = $('aiTab'), programmingTabEl = $('programmingTab');
@@ -352,7 +360,7 @@ function osMeetsMinimum(minPower) {
 function canStartAiTraining() {
   const ram = installedItem('RAM');
   const cpu = installedItem('CPU');
-  return !!(ram && !isItemBroken(ram) && ['DDR4','DDR5'].includes(ramType(ram)) && ramCapacityGb(ram) >= 64
+  return graphicsOutputStatus().available && !!(ram && !isItemBroken(ram) && ['DDR4','DDR5'].includes(ramType(ram)) && ramCapacityGb(ram) >= 64
     && cpu && !isItemBroken(cpu) && Number(cpu.performance) >= MIN_AI_CPU_POWER
     && osMeetsMinimum(MIN_AI_OS_POWER));
 }
@@ -364,6 +372,7 @@ function aiStorageDuration(item = installedItem('Storage')) {
   return 10000;
 }
 function aiReward() {
+  if (!graphicsOutputStatus().available) return { base: 0, bonus: 0, ultraBonus: 0, subtotal: 0, total: 0 };
   const base = 250;
   const bonus = Math.max(0, Math.floor(base * Math.max(0, pcMultiplier() - 1)));
   const subtotal = base + bonus;
@@ -389,6 +398,14 @@ function stopAiTraining() {
 }
 function finishAiTask() {
   if (!aiRunning) return;
+  const compatibilityIssues = checkCompatibility();
+  if (compatibilityIssues.length) {
+    stopAiTraining();
+    if ($('gameResult')) $('gameResult').textContent = 'Обучение остановлено: ПК не проходит проверку запуска. Награда не начислена.';
+    renderAiPanel();
+    if (typeof openDiagnostic === 'function') openDiagnostic(compatibilityIssues);
+    return;
+  }
   if (aiFileTaskCleanup) { aiFileTaskCleanup(); aiFileTaskCleanup = null; }
   if (aiTaskTimer) { clearTimeout(aiTaskTimer); aiTaskTimer = null; }
   if (aiTaskInterval) { clearInterval(aiTaskInterval); aiTaskInterval = null; }
@@ -415,6 +432,7 @@ function startAiTraining() {
     if (!(ram && !isItemBroken(ram) && ['DDR4','DDR5'].includes(ramType(ram)) && ramGb >= 64)) problems.push(`нужно минимум 64 ГБ DDR4/DDR5 (сейчас ${ramGb || 0} ГБ)`);
     if (!(cpu && !isItemBroken(cpu) && cpuPower >= MIN_AI_CPU_POWER)) problems.push(`нужен CPU минимум ${MIN_AI_CPU_POWER} мощности (сейчас ${cpuPower})`);
     if (!osMeetsMinimum(MIN_AI_OS_POWER)) { const os = installedItem('OS'); problems.push(`нужна ОС не слабее Windows 11 Home (${MIN_AI_OS_POWER} мощности, сейчас ${os ? Number(os.performance) || 0 : 0})`); }
+    if (!graphicsOutputStatus().available) problems.push(`нужно рабочее графическое устройство: ${graphicsOutputStatus().message}`);
     $('gameResult').textContent = `Для обучения ИИ ${problems.join(' и ')}.`;
     renderAiPanel(); return;
   }
@@ -466,7 +484,8 @@ function renderAiPanel() {
   const ramOk = !!(ram && !isItemBroken(ram) && ['DDR4','DDR5'].includes(ramType(ram)) && ramGb >= 64);
   const cpuOk = !!(cpu && !isItemBroken(cpu) && Number(cpu.performance) >= MIN_AI_CPU_POWER);
   const osOk = osMeetsMinimum(MIN_AI_OS_POWER);
-  const unlocked = ramOk && cpuOk && osOk;
+  const graphicsOk = graphicsOutputStatus().available;
+  const unlocked = ramOk && cpuOk && osOk && graphicsOk;
   if (!aiRunning) {
     let requirementText = '';
     if (unlocked) requirementText = `✅ Требования выполнены: ${ram.name} · ${cpu.name} · ${os.name}`;
@@ -475,6 +494,7 @@ function renderAiPanel() {
       if (!ramOk) issues.push(`RAM: минимум 64 ГБ DDR4/DDR5 (сейчас ${ramGb || 0} ГБ)`);
       if (!cpuOk) issues.push(`CPU: минимум ${MIN_AI_CPU_POWER} мощности (сейчас ${cpu ? Number(cpu.performance) || 0 : 0})`);
       if (!osOk) issues.push(`ОС: не слабее Windows 11 Home (${MIN_AI_OS_POWER} мощности, сейчас ${osPower})`);
+      if (!graphicsOk) issues.push(`Графика: ${graphicsOutputStatus().message}`);
       requirementText = `🔒 ${issues.join(' · ')}`;
     }
     area.innerHTML = `<div class="ai-status-card"><div class="ai-summary"><div><b>🤖 Обучение ИИ</b><span>Выполни от 3 до 5 случайных задач. Ограничения по времени на весь режим нет.</span></div><div class="ai-badge-row"><span class="badge">Награда: 250$ + бонус мощности</span></div></div><div class="ai-requirement ${unlocked ? 'ai-ok' : 'ai-locked'}">${requirementText}</div><button id="aiStartBtn" class="primary" ${unlocked ? '' : 'disabled'}>▶ Начать обучение ИИ</button></div>`;

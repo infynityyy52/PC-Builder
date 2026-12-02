@@ -55,7 +55,22 @@ const PRACTICE_GAMES = [
   ['lol','League of Legends',285,0.25,0.75],
   ['rainbow6','Rainbow Six Siege',180,0.62,0.38],
   ['bg3',"Baldur's Gate 3",40,0.70,0.30],
-  ['starfield','Starfield',20,0.82,0.18] // same-pair 1080p High estimates cluster around 20 FPS
+  ['starfield','Starfield',20,0.82,0.18], // same-pair 1080p High estimates cluster around 20 FPS
+  // Additional titles. Reference FPS are model estimates for the same anchor PC, not measured benchmarks.
+  ['muck','Muck',175,0.56,0.44],
+  ['valheim','Valheim',66,0.70,0.30],
+  ['terraria','Terraria',220,0.30,0.70], // uncapped hardware potential; default in-game cap is described in the modal
+  ['the-forest','The Forest',82,0.72,0.28],
+  ['sons-of-the-forest','Sons of the Forest',31,0.84,0.16],
+  ['lethal-company','Lethal Company',125,0.42,0.58],
+  ['phasmophobia','Phasmophobia',78,0.62,0.38],
+  ['rust','Rust',61,0.68,0.32],
+  ['subnautica','Subnautica',86,0.66,0.34],
+  ['raft','Raft',92,0.58,0.42],
+  ['project-zomboid','Project Zomboid',145,0.26,0.74],
+  ['euro-truck-simulator-2','Euro Truck Simulator 2',105,0.46,0.54],
+  ['the-finals','THE FINALS',46,0.84,0.16],
+  ['dead-by-daylight','Dead by Daylight',105,0.66,0.34,120]
 ];
 
 // Resolution and upscaler availability is recorded per title. 1440p is the
@@ -95,7 +110,21 @@ const PRACTICE_GAME_CAPABILITIES = {
   lol: {resolutions:PRACTICE_ALL_RESOLUTIONS, upscalers:[]},
   rainbow6: {resolutions:PRACTICE_ALL_RESOLUTIONS, upscalers:['dlss']},
   bg3: {resolutions:PRACTICE_ALL_RESOLUTIONS, upscalers:['fsr','dlss']},
-  starfield: {resolutions:PRACTICE_ALL_RESOLUTIONS, upscalers:['fsr','dlss','xess']}
+  starfield: {resolutions:PRACTICE_ALL_RESOLUTIONS, upscalers:['fsr','dlss','xess']},
+  muck: {resolutions:PRACTICE_ALL_RESOLUTIONS, upscalers:[]},
+  valheim: {resolutions:PRACTICE_ALL_RESOLUTIONS, upscalers:['fsr']},
+  terraria: {resolutions:['720p','1080p','1440p','2160p'], upscalers:[]},
+  'the-forest': {resolutions:PRACTICE_ALL_RESOLUTIONS, upscalers:[]},
+  'sons-of-the-forest': {resolutions:PRACTICE_ALL_RESOLUTIONS, upscalers:['fsr','dlss']},
+  'lethal-company': {resolutions:PRACTICE_ALL_RESOLUTIONS, upscalers:[]},
+  phasmophobia: {resolutions:PRACTICE_ALL_RESOLUTIONS, upscalers:[]},
+  rust: {resolutions:PRACTICE_ALL_RESOLUTIONS, upscalers:['fsr','dlss']},
+  subnautica: {resolutions:PRACTICE_ALL_RESOLUTIONS, upscalers:[]},
+  raft: {resolutions:PRACTICE_ALL_RESOLUTIONS, upscalers:[]},
+  'project-zomboid': {resolutions:PRACTICE_ALL_RESOLUTIONS, upscalers:[]},
+  'euro-truck-simulator-2': {resolutions:PRACTICE_ALL_RESOLUTIONS, upscalers:[]},
+  'the-finals': {resolutions:PRACTICE_ALL_RESOLUTIONS, upscalers:['fsr','dlss','xess']},
+  'dead-by-daylight': {resolutions:PRACTICE_ALL_RESOLUTIONS, upscalers:[]}
 };
 const PRACTICE_UPSCALER_OPTIONS = {
   off: {label:{ru:'Выкл.',en:'Off'}},
@@ -114,7 +143,14 @@ const PRACTICE_UPSCALER_GAINS = {
   xess: {quality:1.17, balanced:1.28, performance:1.42, ultra:1.55}
 };
 let practiceSelectedGame = null;
-let practiceGameSettings = {resolution:'1080p',fsr:'off',dlss:'off',xess:'off'};
+let practiceGameSettings = {resolution:'1080p',quality:'high',fsr:'off',dlss:'off',xess:'off'};
+const PRACTICE_GRAPHICS_QUALITY_OPTIONS = {
+  low:{label:{ru:'Низкое',en:'Low'}},
+  medium:{label:{ru:'Среднее',en:'Medium'}},
+  high:{label:{ru:'Высокое',en:'High'}},
+  ultra:{label:{ru:'Ультра',en:'Ultra'}}
+};
+const PRACTICE_GRAPHICS_QUALITY_FACTORS = {low:1.18,medium:1.08,high:1,ultra:.88};
 
 const PRACTICE_GAME_INFO = {
   minecraft: {year:2011, genre:{ru:'Песочница / выживание',en:'Sandbox / survival'}, platform:{ru:'ПК и консоли',en:'PC and consoles'}, description:{ru:'Открытая блочная вселенная, где можно исследовать мир, добывать ресурсы, строить собственные сооружения и создавать предметы.',en:'An open block-based world where you can explore, gather resources, build your own creations, and craft items.'}},
@@ -144,7 +180,21 @@ const PRACTICE_GAME_INFO = {
   lol: {year:2009, genre:{ru:'MOBA',en:'MOBA'}, platform:{ru:'ПК',en:'PC'}, description:{ru:'Командная стратегическая игра с чемпионами, линиями и общими целями на карте.',en:'A team-based strategy game built around champions, lanes, and shared map objectives.'}},
   rainbow6: {year:2015, genre:{ru:'Тактический командный шутер',en:'Tactical team shooter'}, platform:{ru:'ПК и консоли',en:'PC and consoles'}, description:{ru:'Тактические матчи 5 на 5 с уникальными оперативниками, разрушаемым окружением и акцентом на командную координацию.',en:'5v5 tactical matches featuring unique operators, destructible environments, and an emphasis on team coordination.'}},
   bg3: {year:2023, genre:{ru:'Ролевая игра / фэнтези',en:'Fantasy role-playing'}, platform:{ru:'ПК и консоли',en:'PC and consoles'}, description:{ru:'Большая сюжетная ролевая игра в мире Dungeons & Dragons с командой спутников, решениями игрока и пошаговыми боями.',en:'A large story-driven RPG set in the Dungeons & Dragons universe, with companions, player choices, and turn-based combat.'}},
-  starfield: {year:2023, genre:{ru:'Научно-фантастическая ролевая игра',en:'Sci-fi role-playing'}, platform:{ru:'ПК и Xbox',en:'PC and Xbox'}, description:{ru:'Научно-фантастическая ролевая игра о путешествиях по космосу, исследовании планет, выполнении заданий и собственном корабле.',en:'A sci-fi RPG about travelling through space, exploring planets, completing missions, and building your own ship.'}}
+  starfield: {year:2023, genre:{ru:'Научно-фантастическая ролевая игра',en:'Sci-fi role-playing'}, platform:{ru:'ПК и Xbox',en:'PC and Xbox'}, description:{ru:'Научно-фантастическая ролевая игра о путешествиях по космосу, исследовании планет, выполнении заданий и собственном корабле.',en:'A sci-fi RPG about travelling through space, exploring planets, completing missions, and building your own ship.'}},
+  muck: {year:2021, genre:{ru:'Выживание / roguelike',en:'Survival / roguelike'}, platform:{ru:'ПК',en:'PC'}, description:{ru:'Бесплатная игра о выживании на острове: собирай ресурсы, создавай инструменты, строй укрытия и сражайся с монстрами в одиночку или вместе с друзьями.',en:'A free island-survival game: gather resources, craft tools, build shelter, and fight monsters alone or with friends.'}},
+  valheim: {year:'2021 (ранний доступ)', genre:{ru:'Выживание / песочница',en:'Survival / sandbox'}, platform:{ru:'ПК и консоли',en:'PC and consoles'}, description:{ru:'Выживание в процедурном мире, вдохновлённом скандинавской мифологией: исследование, строительство базы, крафт и сражения с боссами. Ранний доступ начался в 2021 году.',en:'A survival adventure in a procedurally generated world inspired by Norse mythology, with exploration, base building, crafting, and boss fights. Early Access began in 2021.'}},
+  terraria: {year:2011, genre:{ru:'2D-песочница / приключение',en:'2D sandbox / adventure'}, platform:{ru:'ПК, консоли и мобильные устройства',en:'PC, consoles, and mobile'}, description:{ru:'Двухмерная песочница с исследованием, строительством, добычей ресурсов, созданием экипировки и битвами с боссами.',en:'A 2D sandbox built around exploration, construction, resource gathering, gear crafting, and boss battles.'}},
+  'the-forest': {year:2018, genre:{ru:'Выживание / хоррор',en:'Survival horror'}, platform:{ru:'ПК и PlayStation',en:'PC and PlayStation'}, description:{ru:'Выживание в лесу после авиакатастрофы: добывай ресурсы, строй убежище и исследуй опасный полуостров.',en:'Survive in a forest after a plane crash: gather resources, build shelter, and explore a dangerous peninsula.'}},
+  'sons-of-the-forest': {year:2024, genre:{ru:'Выживание / хоррор',en:'Survival horror'}, platform:{ru:'ПК',en:'PC'}, description:{ru:'Продолжение The Forest с открытым островом, строительством, выживанием и кооперативом. В раннем доступе игра вышла в 2023 году, полный релиз состоялся в 2024-м.',en:'The Forest follow-up, featuring an open island, building, survival, and co-op. Early Access began in 2023; the full release followed in 2024.'}},
+  'lethal-company': {year:2023, genre:{ru:'Кооперативный хоррор / экшен',en:'Co-op horror / action'}, platform:{ru:'ПК',en:'PC'}, description:{ru:'Кооперативная игра о сборе металлолома на заброшенных лунах: команде нужно выполнить квоту и вернуться на корабль.',en:'A co-op game about scavenging abandoned moons: the crew must meet its quota and return to the ship.'}},
+  phasmophobia: {year:2020, genre:{ru:'Кооперативный психологический хоррор',en:'Co-op psychological horror'}, platform:{ru:'ПК и консоли',en:'PC and consoles'}, description:{ru:'Кооперативное расследование паранормальных явлений: команда использует оборудование, чтобы определить тип призрака.',en:'A co-op paranormal investigation where a team uses equipment to identify the type of ghost.'}},
+  rust: {year:2018, genre:{ru:'Выживание / мультиплеер',en:'Survival / multiplayer'}, platform:{ru:'ПК и консоли',en:'PC and consoles'}, description:{ru:'Многопользовательское выживание: добывай ресурсы, строй базу, создавай предметы и взаимодействуй с другими игроками.',en:'A multiplayer survival game: gather resources, build a base, craft items, and interact with other players.'}},
+  subnautica: {year:2018, genre:{ru:'Подводное выживание / исследование',en:'Underwater survival / exploration'}, platform:{ru:'ПК и консоли',en:'PC and consoles'}, description:{ru:'Исследование океанической планеты: погружайся на глубину, собирай ресурсы, строй подводные базы и раскрывай тайны мира.',en:'Explore an ocean planet: dive deeper, gather resources, build underwater bases, and uncover the world’s secrets.'}},
+  raft: {year:2022, genre:{ru:'Выживание / крафт',en:'Survival / crafting'}, platform:{ru:'ПК',en:'PC'}, description:{ru:'Выживание посреди океана на небольшом плоту: собирай плавающие ресурсы, расширяй платформу и исследуй острова.',en:'Survive in the middle of the ocean on a small raft: collect floating resources, expand your platform, and explore islands.'}},
+  'project-zomboid': {year:2013, genre:{ru:'Изометрическое выживание',en:'Isometric survival'}, platform:{ru:'ПК',en:'PC'}, description:{ru:'Хардкорная песочница о выживании во время зомби-эпидемии с управлением потребностями, поиском припасов и строительством убежища.',en:'A hardcore survival sandbox about a zombie outbreak, with needs management, scavenging, and shelter building.'}},
+  'euro-truck-simulator-2': {year:2012, genre:{ru:'Автомобильный симулятор',en:'Driving simulator'}, platform:{ru:'ПК',en:'PC'}, description:{ru:'Симулятор дальнобойщика: доставляй грузы по Европе, развивай собственную транспортную компанию и покупай грузовики.',en:'A truck-driving simulator: deliver cargo across Europe, grow a transport company, and buy trucks.'}},
+  'the-finals': {year:2023, genre:{ru:'Командный шутер',en:'Team-based shooter'}, platform:{ru:'ПК и консоли',en:'PC and consoles'}, description:{ru:'Командный соревновательный шутер с разрушаемыми аренами, быстрым темпом и матчами за денежную награду.',en:'A competitive team shooter featuring destructible arenas, fast-paced matches, and cash-based objectives.'}},
+  'dead-by-daylight': {year:2016, genre:{ru:'Асимметричный сетевой хоррор',en:'Asymmetric multiplayer horror'}, platform:{ru:'ПК и консоли',en:'PC and consoles'}, description:{ru:'Асимметричные матчи, в которых один игрок выступает охотником, а остальные пытаются выжить и выбраться.',en:'Asymmetric matches where one player is the hunter and the others try to survive and escape.'}}
 };
 
 const PRACTICE_PROGRAMS = [
@@ -164,7 +214,14 @@ const practiceAliasMap = new Map([
   ['red dead 2','rdr2'],['red dead redemption 2','rdr2'],['rdr 2','rdr2'],['rdr2','rdr2'],['ред дед 2','rdr2'],
   ['cyberpunk 2077','cyberpunk'],['elden ring','elden-ring'],['forza horizon 5','forza5'],['war thunder','war-thunder'],['doom eternal','doom'],
   ['the witcher 3','witcher3'],['witcher 3','witcher3'],['helldivers 2','helldivers2'],['hogwarts legacy','hogwarts'],
-  ['pubg','pubg'],['dota 2','dota2'],['league of legends','lol'],['lol','lol'],['rainbow six siege','rainbow6'],['r6','rainbow6'],["baldur's gate 3",'bg3'],['bg3','bg3'],['starfield','starfield']
+  ['pubg','pubg'],['dota 2','dota2'],['league of legends','lol'],['lol','lol'],['rainbow six siege','rainbow6'],['r6','rainbow6'],["baldur's gate 3",'bg3'],['bg3','bg3'],['starfield','starfield'],
+  ['muck','muck'],['мук','muck'],['valheim','valheim'],['вальхейм','valheim'],['terraria','terraria'],['террария','terraria'],
+  ['the forest','the-forest'],['форест','the-forest'],['sons of the forest','sons-of-the-forest'],['sons of forest','sons-of-the-forest'],
+  ['lethal company','lethal-company'],['летал компани','lethal-company'],['phasmophobia','phasmophobia'],['фазмофобия','phasmophobia'],
+  ['rust','rust'],['раст','rust'],['subnautica','subnautica'],['сабнавтика','subnautica'],['raft','raft'],['рафт','raft'],
+  ['project zomboid','project-zomboid'],['project zomboid','project-zomboid'],['зомбоид','project-zomboid'],
+  ['euro truck simulator 2','euro-truck-simulator-2'],['ets2','euro-truck-simulator-2'],['евро трак симулятор 2','euro-truck-simulator-2'],
+  ['the finals','the-finals'],['финалс','the-finals'],['dead by daylight','dead-by-daylight'],['дбд','dead-by-daylight']
 ]);
 let practiceActive = false;
 let practiceCategory = 'ALL';
@@ -181,11 +238,73 @@ function practiceName(item){
   if (typeof translateRuText === 'function' && isEnglish()) return translateRuText(item.name);
   return item.name;
 }
-function practiceItemPrice(item){
-  if (!item) return 0;
-  if (Number.isFinite(Number(item.basePrice)) && Number(item.basePrice) > 0) return Number(item.basePrice);
-  return Number(PRACTICE_STARTER_PRICE[item.id]) || 0;
+// Practice prices are approximate real-world US retail/used-market estimates in USD,
+// not the fictional catalog economy used by the career modes. Updated for v2.2.2.
+const PRACTICE_REAL_PRICE_USD = {
+  // CPUs
+  'cpu-cel-g5905':45,'cpu-cel-g6900':65,'cpu-j2900':20,'cpu-pentium-g6400':40,'cpu-pentium-g7400':65,
+  'cpu-i3-10100':75,'cpu-i3-12100f':85,'cpu-i3-13100f':100,'cpu-i5-10400f':85,'cpu-i5-12400f':115,'cpu-i5-13400f':165,'cpu-i5-14600k':245,
+  'cpu-i7-10700k':170,'cpu-i7-12700k':220,'cpu-i7-13700k':300,'cpu-i7-14700k':360,'cpu-i9-11900k':210,'cpu-i9-12900k':300,'cpu-i9-13900k':440,'cpu-i9-14900k':510,
+  'cpu-ultra5-245k':220,'cpu-ultra7-265k':330,'cpu-ultra9-285k':510,'cpu-xeon-e-2336':240,'cpu-xeon-e-2388g':390,'cpu-xeon-w-1290p':310,
+  'cpu-r3-3100':45,'cpu-r3-4100':55,'cpu-r5-3600':70,'cpu-r5-5600':125,'cpu-r5-7600':185,'cpu-r5-9600x':245,
+  'cpu-r7-5700x':145,'cpu-r7-5800x3d':260,'cpu-r7-7800x3d':365,'cpu-r7-9700x':320,'cpu-r9-5900x':220,'cpu-r9-7900x':335,'cpu-r9-7950x':460,'cpu-r9-9950x':570,'cpu-r9-9950x3d':720,
+  // NVIDIA GPUs
+  'gpu-gt-610':12,'gpu-gt-710':15,'gpu-gt-730':22,'gpu-gt-1030':42,'gpu-gt-1630':65,
+  'gpu-gtx-1050':45,'gpu-gtx-1050ti':55,'gpu-gtx-1060':65,'gpu-gtx-1070':80,'gpu-gtx-1080':105,'gpu-gtx-1080ti':135,'gpu-gtx-1650':90,'gpu-gtx-1660s':115,
+  'gpu-rtx-2060':125,'gpu-rtx-2070':160,'gpu-rtx-3060':190,'gpu-rtx-4060':255,'gpu-rtx-4070':470,'gpu-rtx-4070s':520,'gpu-rtx-4080s':900,'gpu-rtx-4090':1550,
+  'gpu-rtx-5050':260,'gpu-rtx-5060':320,'gpu-rtx-5060ti':410,'gpu-rtx-5070':590,'gpu-rtx-5070ti':780,'gpu-rtx-5080':1080,'gpu-rtx-5090':2200,
+  // AMD Radeon RX + Intel Arc
+  'gpu-rx-550':25,'gpu-rx-560':32,'gpu-rx-570':42,'gpu-rx-580':55,'gpu-rx-590':65,'gpu-rx-6400':75,'gpu-rx-6500xt':85,
+  'gpu-rx-5500xt':95,'gpu-rx-5600xt':125,'gpu-rx-5700xt':145,'gpu-rx-6600':155,'gpu-rx-6600xt':180,'gpu-rx-6650xt':195,'gpu-rx-6700xt':235,'gpu-rx-6750xt':265,
+  'gpu-rx-6800':310,'gpu-rx-6800xt':350,'gpu-rx-6900xt':390,'gpu-rx-6950xt':420,'gpu-rx-7600':235,'gpu-rx-7600xt':275,'gpu-rx-7700xt':335,'gpu-rx-7800xt':420,
+  'gpu-rx-7900gre':480,'gpu-rx-7900xt':620,'gpu-rx-7900xtx':740,'gpu-rx-9050':225,'gpu-rx-9060':270,'gpu-rx-9060xt':345,'gpu-rx-9070gre':480,'gpu-rx-9070':570,'gpu-rx-9070xt':680,
+  'gpu-arc-a580':105,'gpu-arc-a750':145,'gpu-arc-b580':260,
+  // Motherboards
+  'motherboard-mb-h410-basic':65,'motherboard-mb-b560':95,'motherboard-mb-b560-gaming':135,'motherboard-mb-b660':120,'motherboard-mb-b760':145,'motherboard-mb-b760-ddr4':140,'motherboard-mb-b760-wifi':185,
+  'motherboard-mb-z690':220,'motherboard-mb-z790':260,'motherboard-mb-b860':170,'motherboard-mb-z890':290,'motherboard-mb-z790-256':650,'motherboard-mb-z890-256':850,
+  'motherboard-mb-a320':55,'motherboard-mb-b450':75,'motherboard-mb-b550':105,'motherboard-mb-b550-wifi':145,'motherboard-mb-b650':165,'motherboard-mb-x670':240,'motherboard-mb-x870':310,'motherboard-mb-x870e-256':650,
+  // Cases
+  'case-case-office':38,'case-case-basic':50,'case-case-airflow':80,'case-case-mesh':90,'case-case-glass':115,'case-case-dual-chamber':155,'case-case-showcase':210,
+  // Cooling
+  'cooling-cooler-stock':15,'cooling-cooler-basic':22,'cooling-cooler-tower':40,'cooling-cooler-dual-tower':65,'cooling-cooler-premium-air':90,
+  'cooling-cooler-aio-240':75,'cooling-cooler-aio-360':110,'cooling-cooler-aio-420':145,
+  // Operating systems: approximate license/resale value; Linux distributions are free.
+  'os-windows-xp':18,'os-windows-vista':15,'os-windows-7-lite':18,'os-windows-7-home':25,'os-windows-81-home':35,
+  'os-windows-10-home':120,'os-windows-10-pro':180,'os-windows-11-home':140,'os-windows-11-pro':200,
+  'os-linux-mint':0,'os-ubuntu':0,'os-debian':0,'os-fedora':0,'os-arch':0,'os-opensuse':0,
+  'os-macos':0,'os-macos-14-sonoma':0,'os-macos-13-ventura':0,'os-macos-12-monterey':0,'os-macos-11-big-sur':0,'os-macos-10-15-catalina':0,'os-macos-10-14-mojave':0
+};
+function practiceRealWorldPrice(item){
+  if(!item) return 0;
+  if(Object.prototype.hasOwnProperty.call(PRACTICE_REAL_PRICE_USD,item.id)) return PRACTICE_REAL_PRICE_USD[item.id];
+  if(item.category==='RAM'){
+    const gb=Number(ramCapacityGb(item))||4;
+    const type=ramType(item);
+    const perGb=type==='DDR5'?21.54:type==='DDR4'?7.80:6.06;
+    return Math.max(5,Math.round(gb*perGb));
+  }
+  if(item.category==='Storage'){
+    const match=String(item.name).match(/(\d+(?:\.\d+)?)\s*(GB|TB)/i);
+    if(!match) return 10;
+    const amount=Number(match[1])*(match[2].toUpperCase()==='GB'?0.001:1);
+    const isHdd=item.group==='HDD'||/HDD/i.test(item.name);
+    const perTb=isHdd?66.66:(/Gen5|PCIe 5/i.test(item.name)?260:175);
+    return Math.max(3,Math.round(amount*perTb));
+  }
+  if(item.category==='PSU'){
+    const watts=Number(item.psuWattage)||Number((String(item.name).match(/(\d+)\s*W/i)||[])[1])||450;
+    const cert=String(item.psuCertificate||item.psuCertificateLabel||item.name).toLowerCase();
+    const multiplier=cert.includes('gold')?1.28:cert.includes('silver')?1.16:cert.includes('bronze')?1.07:1;
+    return Math.round(watts*0.16*multiplier);
+  }
+  if(item.category==='OS' && ['Linux','Apple'].includes(item.group)) return 0;
+  if(item.starter) return 0;
+  // Deliberately avoid the fictional in-game basePrice as a fallback.
+  const fallback={CPU:100,GPU:100,RAM:32,OS:25,Storage:20,PSU:70,Motherboard:90,Cooling:30,Case:45};
+  return fallback[item.category]||0;
 }
+function practiceItemPrice(item){ return practiceRealWorldPrice(item); }
+
 function practiceNormaliseBuild(build){
   const map = {
     'starter-easy-case':'case-case-basic','starter-easy-mb':'motherboard-mb-h410-basic','starter-easy-cooling':'cooling-cooler-stock','starter-easy-storage':'storage-ssd-256-sata'
@@ -472,6 +591,7 @@ function practiceRenderBuild(){
   compat.classList.toggle('warn',c.percent>=60&&c.percent<90);
   compat.classList.toggle('bad',c.percent<60);
   cost.textContent=`$${formatMoney(price)}`;
+  const costLabel=$('practiceCostLabel'); if(costLabel) costLabel.textContent=practiceLang({ru:'Рыночная оценка (USD)',en:'Market estimate (USD)'});
   slots.innerHTML=PRACTICE_CATEGORIES.map(cat=>{
     const item=itemById(practiceBuild?.[cat]);
     return `<button type="button" class="practice-build-slot${item?' filled':''}" data-practice-slot="${cat}"><span>${practiceLabel(cat)}</span><b>${practiceName(item)}</b><small>${item?`$${formatMoney(practiceItemPrice(item))}`:practiceLang({ru:'Не выбрано',en:'Not selected'})}</small><i aria-hidden="true">×</i></button>`;
@@ -665,6 +785,7 @@ function practiceRenderGameSettings(game){
   if(!resolutions.includes(practiceGameSettings.resolution)) practiceGameSettings.resolution=resolutions.includes('1080p')?'1080p':resolutions[0];
   const labels={
     resolution:{ru:'Разрешение',en:'Resolution'},
+    quality:{ru:'Качество графики',en:'Graphics quality'},
     fsr:{ru:'AMD FSR',en:'AMD FSR'},
     dlss:{ru:'NVIDIA DLSS',en:'NVIDIA DLSS'},
     xess:{ru:'Intel XeSS',en:'Intel XeSS'}
@@ -674,7 +795,8 @@ function practiceRenderGameSettings(game){
     return `<label class="practice-game-setting"><span>${labels[key][language]}</span><select data-practice-game-setting="${key}">${options.map(option=>`<option value="${option.value}"${value===option.value?' selected':''}>${option.label}</option>`).join('')}</select></label>`;
   };
   const resolutionOptions=resolutions.map(key=>({value:key,label:PRACTICE_RESOLUTION_OPTIONS[key].label[language]}));
-  const controls=[selectHtml('resolution',resolutionOptions)];
+  const qualityOptions=Object.entries(PRACTICE_GRAPHICS_QUALITY_OPTIONS).map(([value,item])=>({value,label:item.label[language]}));
+  const controls=[selectHtml('resolution',resolutionOptions),selectHtml('quality',qualityOptions)];
   practiceGameUpscalerList(game).forEach(key=>{
     const opts=Object.entries(PRACTICE_UPSCALER_OPTIONS).map(([value,item])=>({value,label:item.label[language]}));
     controls.push(selectHtml(key,opts));
@@ -683,7 +805,7 @@ function practiceRenderGameSettings(game){
   host.querySelectorAll('[data-practice-game-setting]').forEach(select=>select.addEventListener('change',()=>{
     const key=select.dataset.practiceGameSetting;
     practiceGameSettings[key]=select.value;
-    if(key!=='resolution'&&select.value!=='off'){
+    if(['fsr','dlss','xess'].includes(key)&&select.value!=='off'){
       ['fsr','dlss','xess'].forEach(other=>{if(other!==key) practiceGameSettings[other]='off';});
     }
     practiceRenderGameSettings(practiceSelectedGame);
@@ -724,6 +846,10 @@ function practiceFpsEstimate(game,settings={}){
   const gpuResolutionScale=Math.pow(pixelRatio,.70);
   const resolutionScale=gpuResolutionScale*game.gpuWeight+game.cpuWeight;
   fps*=resolutionScale;
+
+  // Graphic quality preset changes the estimated GPU/CPU workload instead of being display-only.
+  const qualityKey=settings.quality||'high';
+  fps*=Number(PRACTICE_GRAPHICS_QUALITY_FACTORS[qualityKey])||1;
 
   const upscaler=practiceGameUpscalerList(game).find(key=>(settings[key]||'off')!=='off');
   if(upscaler){
@@ -777,9 +903,13 @@ function practiceRecalculateGameModal(){
     let graphicsNote='';
     if(graphics.type==='integrated') graphicsNote=practiceLang({ru:' Расчёт по встроенной графике процессора, заметно медленнее дискретной видеокарты.',en:' Estimated with the CPU integrated graphics, substantially slower than a discrete GPU.'});
     if(graphics.type==='none') graphicsNote=practiceLang({ru:' Видеокарты нет, и у этого процессора нет встроенной графики: компьютер не сможет выводить изображение. <10 здесь означает отсутствие графического устройства, а не измеренный FPS.',en:' No graphics card is installed and this CPU has no integrated GPU, so the PC cannot output an image. <10 indicates no graphics device, not measured FPS.'});
-    if(fpsNote) fpsNote.textContent=practiceLang({ru:`Оценка для текущей сборки: ${resolution?.label.ru||'1080p'} · High · ${settingsText}. Совместимость сборки: ${compat}%.`,en:`Estimate for this build: ${resolution?.label.en||'1080p'} · High · ${settingsText}. Build compatibility: ${compat}%.`})+graphicsNote;
+    if(fpsNote){
+      const qualityLabel=PRACTICE_GRAPHICS_QUALITY_OPTIONS[practiceGameSettings.quality||'high']?.label[language]||'High';
+      fpsNote.textContent=practiceLang({ru:`Оценка для текущей сборки: ${resolution?.label.ru||'1080p'} · ${qualityLabel} · ${settingsText}. Совместимость сборки: ${compat}%.`,en:`Estimate for this build: ${resolution?.label.en||'1080p'} · ${qualityLabel} · ${settingsText}. Build compatibility: ${compat}%.`})+graphicsNote;
+      if(game.id==='terraria') fpsNote.textContent+=practiceLang({ru:' Модель показывает потенциал ПК без внутриигрового лимита кадров. В Terraria стандартное ограничение частоты кадров по умолчанию — 60 FPS.',en:' This model shows PC performance potential without the in-game frame cap. Terraria defaults to a 60 FPS frame-rate cap.'});
+    }
   }
-  if(disclaimer) disclaimer.textContent=practiceLang({ru:'Ориентировочная оценка, не реальный бенчмарк. Опорные значения: Ryzen 5 5600 + GTX 1660 Super; Starfield — около 20 FPS, Cyberpunk 2077 — около 39 FPS в 1080p High Native. Для других игр используются пересмотренные опорные оценки и модель влияния слабого звена CPU/GPU. Не для каждой игры есть независимый тест именно этой связки. Фактический FPS зависит от сцены, патчей, драйверов, настроек и охлаждения.',en:'Estimate, not a live benchmark. Reference hardware: Ryzen 5 5600 + GTX 1660 Super; Starfield is around 20 FPS and Cyberpunk 2077 around 39 FPS at 1080p High Native. Other titles use revised per-game reference estimates and weighted CPU/GPU bottleneck scaling; not every title has an independent benchmark for this exact pairing. Actual FPS varies by scene, patches, drivers, settings, and cooling.'});
+  if(disclaimer) disclaimer.textContent=practiceLang({ru:'Ориентировочная оценка, не реальный бенчмарк. Переключатель качества изменяет расчётную нагрузку; опорные значения: Ryzen 5 5600 + GTX 1660 Super; Starfield — около 20 FPS, Cyberpunk 2077 — около 39 FPS в 1080p High Native. Для других игр используются пересмотренные опорные оценки и модель влияния слабого звена CPU/GPU. Не для каждой игры есть независимый тест именно этой связки. Фактический FPS зависит от сцены, патчей, драйверов, настроек и охлаждения.',en:'Estimate, not a live benchmark. The quality preset adjusts modeled rendering load. Reference hardware: Ryzen 5 5600 + GTX 1660 Super; Starfield is around 20 FPS and Cyberpunk 2077 around 39 FPS at 1080p High Native. Other titles use revised per-game reference estimates and weighted CPU/GPU bottleneck scaling; not every title has an independent benchmark for this exact pairing. Actual FPS varies by scene, patches, drivers, settings, and cooling.'});
 }
 function practiceOpenGameModal(game,compat){
   const modal=$('practiceGameModal');
@@ -793,7 +923,7 @@ function practiceOpenGameModal(game,compat){
   const language=currentLanguage()==='ru'?'ru':'en';
   practiceSelectedGame=game;
   const supported=practiceGameCapabilities(game).resolutions||[];
-  practiceGameSettings={resolution:supported.includes('1080p')?'1080p':(supported[0]||'1080p'),fsr:'off',dlss:'off',xess:'off'};
+  practiceGameSettings={resolution:supported.includes('1080p')?'1080p':(supported[0]||'1080p'),quality:'high',fsr:'off',dlss:'off',xess:'off'};
   if(fallbackTitle) fallbackTitle.textContent=practiceLang({ru:'ОБЛОЖКА ИГРЫ',en:'GAME ARTWORK'});
   if(fallbackHint) fallbackHint.textContent=practiceLang({ru:'Добавь изображение в папку im',en:'Place an image in the im folder'});
   if(closeButton) closeButton.setAttribute('aria-label',practiceLang({ru:'Закрыть сведения об игре',en:'Close game details'}));
@@ -877,6 +1007,7 @@ function practiceRender(){
   if(title) title.textContent=practiceCategory==='ALL'?practiceLang({ru:'Все компоненты',en:'All Components'}):practiceLabel(practiceCategory);
   if(hint) hint.textContent=practiceLang({ru:'Нажми производителя, затем серию: список деталей раскроется прямо под ней.',en:'Choose a manufacturer, then a family. Its component list expands right below the selected branch.'});
   practiceRenderTree(); practiceRenderBuild();
+  const buildHint=$('practiceBuildHint'); if(buildHint) buildHint.textContent=practiceLang({ru:'Ориентировочные цены реального рынка США в USD на 1 декабря 2026. Это оценки, а не точные котировки магазинов.',en:'Approximate real-world US market prices in USD as of Dec 1, 2026. These are estimates, not live store quotes.'});
   const input=$('practiceFpsInput'); if(input) input.placeholder=practiceLang({ru:'Например: Apex Legends, Minecraft, GTA 5',en:'Example: Apex Legends, Minecraft, GTA V'});
   const fpsHint=$('practiceFpsHint'); if(fpsHint) fpsHint.textContent=practiceLang({ru:'Введите игру или программу. Для игр показан примерный диапазон FPS в 1080p High.',en:'Enter a game or application. Games show an estimated FPS range at 1080p High.'});
   const partSearch=$('practicePartSearch'); if(partSearch) partSearch.placeholder=practiceLang({ru:'Например: Ryzen 5 5600, RTX 4060, 16 GB DDR4',en:'Example: Ryzen 5 5600, RTX 4060, 16 GB DDR4'});
